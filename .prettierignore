@@ -1,0 +1,9 @@
+node_modules/
+.state/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+db/migrations/
+packages/agent/src/prompt/*.md
+apps/miniapp/dist/
+apps/landing/dist/
+apps/landing/.astro/
