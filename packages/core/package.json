@@ -1,0 +1,15 @@
+{
+  "name": "@perch/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model/openai/wire": "./src/model/openai/wire.ts"
+  },
+  "dependencies": {
+    "@perch/common": "workspace:*",
+    "@perch/config": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
