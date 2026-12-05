@@ -1,0 +1,13 @@
+{
+  "name": "@perch/uniswap",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@perch/contracts": "workspace:*",
+    "viem": "^2.58.8"
+  }
+}
