@@ -1,0 +1,15 @@
+{
+  "name": "@perch/turnkey",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@perch/config": "workspace:*",
+    "@turnkey/sdk-server": "^8.11.0",
+    "@turnkey/viem": "^0.14.52",
+    "viem": "^2.58.8"
+  }
+}
