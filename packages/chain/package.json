@@ -1,0 +1,17 @@
+{
+  "name": "@perch/chain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@perch/common": "workspace:*",
+    "@perch/config": "workspace:*",
+    "@perch/contracts": "workspace:*",
+    "@perch/db": "workspace:*",
+    "kysely": "^0.29.9",
+    "viem": "^2.58.8"
+  }
+}
