@@ -1,0 +1,19 @@
+{
+  "name": "@perch/agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./processors/secrets": "./src/processors/secrets.ts"
+  },
+  "dependencies": {
+    "@perch/common": "workspace:*",
+    "@perch/core": "workspace:*",
+    "@perch/db": "workspace:*",
+    "@perch/services": "workspace:*",
+    "@perch/uniswap": "workspace:*",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  }
+}
