@@ -1,0 +1,29 @@
+{
+  "name": "@perch/services",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./follow-ups": "./src/follow-ups.ts",
+    "./insights": "./src/insights.ts",
+    "./orders": "./src/orders/index.ts",
+    "./plans": "./src/plans/index.ts",
+    "./price-mover": "./src/price-mover.ts",
+    "./swaps": "./src/swaps/index.ts",
+    "./wallets": "./src/wallets/index.ts",
+    "./workers": "./src/workers/index.ts"
+  },
+  "dependencies": {
+    "@perch/chain": "workspace:*",
+    "@perch/channels": "workspace:*",
+    "@perch/common": "workspace:*",
+    "@perch/config": "workspace:*",
+    "@perch/contracts": "workspace:*",
+    "@perch/db": "workspace:*",
+    "@perch/ens": "workspace:*",
+    "@perch/turnkey": "workspace:*",
+    "@perch/uniswap": "workspace:*",
+    "kysely": "^0.29.9",
+    "viem": "^2.58.8"
+  }
+}
