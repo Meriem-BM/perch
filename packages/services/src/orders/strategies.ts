@@ -46,8 +46,8 @@ export const rangeLimit: OrderStrategy = {
   expiryText: (order, fill, price) => expiryPromptText(order, fill.fillBps, price),
 };
 
-const LEFT_RANGE: Notice = { event: "out_of_range", state: "out_of_range", text: lpOutOfRangeText };
-const BACK_IN_RANGE: Notice = { event: "back_in_range", state: "none", text: lpBackInRangeText };
+const LEFT_RANGE: Notice = { event: "out_of_range", state: "out_of_range", text: lpOutOfRangeText, explain: true };
+const BACK_IN_RANGE: Notice = { event: "back_in_range", state: "none", text: lpBackInRangeText, explain: false };
 
 // The LP position: both tokens across a range around the price, earning the pool fee on trades
 // inside it. It never closes by itself; the user hears when it leaves and re-enters its range.

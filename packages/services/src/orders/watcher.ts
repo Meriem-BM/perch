@@ -57,7 +57,7 @@ async function checkOrder(deps: OrderDeps, order: Order, pool: PoolState, fill: 
       await addEvent(tx, order.id, notice.event, { fillBps: fill.fillBps, block: pool.blockNumber });
       const text = notice.text(order, fill.fillBps, price);
       await notifyUser(tx, order.userId, { text, buttons: [appButton("position")] });
-      await queueFollowUp(tx, order.userId, text);
+      if (notice.explain) await queueFollowUp(tx, order.userId, text);
     });
     notified++;
   } else if (fill.fillBps !== order.lastFillBps) {

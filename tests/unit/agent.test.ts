@@ -394,6 +394,13 @@ describe("follow-ups", () => {
     assert.equal(turn?.card, null);
   });
 
+  test("a follow-up with nothing to add stays silent", async () => {
+    const { deps, recorder, conversation } = await setup(scriptedModel([answer("SKIP")]));
+    assert.equal(await followUpTurn(deps, EVAL_USER, [NOTE]), null);
+    assert.equal((await conversation.recent(EVAL_USER, 10)).length, 2, "nothing stored");
+    assert.equal(recorder.runs[0]?.outcome, "follow_up_skipped");
+  });
+
   test("a follow-up with a number nothing backs is dropped, not replaced, and not stored", async () => {
     const model = scriptedModel([answer("LINK is at 17.5 USDC now."), answer("Still 17.5 USDC.")]);
     const { deps, recorder, conversation } = await setup(model);

@@ -13,11 +13,14 @@ export type Notice = {
   event: string;
   state: NoticeState;
   text: (order: Order, bps: number, price: string) => string;
+  /** True when the card alone doesn't say what it means for the user, so the agent follows up. */
+  explain: boolean;
 };
 
 const STARTED: Notice = {
   event: "started",
   state: "started",
+  explain: false,
   text: (order, bps, price) =>
     md.paragraphs(
       md.title(ICON.update, `Order #${order.id} started filling`),
@@ -27,6 +30,7 @@ const STARTED: Notice = {
 const HALF: Notice = {
   event: "half",
   state: "half",
+  explain: false,
   text: (order, bps, price) =>
     md.paragraphs(
       md.title(ICON.update, `Order #${order.id} is ${formatBps(bps)}% filled`),
@@ -36,6 +40,7 @@ const HALF: Notice = {
 const REVERSED: Notice = {
   event: "reversed",
   state: "reversed",
+  explain: true,
   text: (order, bps, price) =>
     md.paragraphs(
       md.title(ICON.update, `Order #${order.id}: the price turned back`),

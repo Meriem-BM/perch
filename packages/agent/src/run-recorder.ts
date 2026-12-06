@@ -12,8 +12,9 @@ export type TurnOutcome =
   | "repaired"
   | "fallback"
   | "rejected_input"
-  /** A follow-up on an event was sent, or dropped because it failed a check. */
+  /** A follow-up on an event was sent, had nothing to add, or was dropped because it failed a check. */
   | "follow_up"
+  | "follow_up_skipped"
   | "follow_up_dropped";
 
 export type AgentRunRecord = {

@@ -203,7 +203,7 @@ describe("fill and receipt", () => {
     assert.equal(done.sellLeft, 0n);
   });
 
-  test("notices: started, half, reversal after half, half again; nothing in between", () => {
+  test("notices: started, half, reversal after half, half again; only the reversal is explained", () => {
     assert.equal(nextNotice({ notified: "none" }, 0), null);
     assert.equal(nextNotice({ notified: "none" }, 10)?.state, "started");
     assert.equal(nextNotice({ notified: "none" }, 6000)?.state, "half");
@@ -213,6 +213,9 @@ describe("fill and receipt", () => {
     assert.equal(nextNotice({ notified: "half" }, 2499)?.state, "reversed");
     assert.equal(nextNotice({ notified: "reversed" }, 4000), null);
     assert.equal(nextNotice({ notified: "reversed" }, 5000)?.state, "half");
+    // Progress cards speak for themselves; a reversal gets the agent's explanation.
+    assert.equal(nextNotice({ notified: "none" }, 10)?.explain, false);
+    assert.equal(nextNotice({ notified: "half" }, 2499)?.explain, true);
   });
 
   test("receipt: exact average price, fees separate, links", () => {
