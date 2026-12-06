@@ -19,6 +19,7 @@ export {
 } from "./run-recorder.ts";
 export type { AgentServices } from "./services.ts";
 export { perchTools } from "./tools/all.ts";
+export { checkTargetTool } from "./tools/check-target.ts";
 export { getHistoryTool } from "./tools/history.ts";
 export { getMarketTool } from "./tools/market.ts";
 export { getOrderStatusTool } from "./tools/order-status.ts";

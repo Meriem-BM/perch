@@ -9,6 +9,7 @@
     "./orders": "./src/orders/index.ts",
     "./plans": "./src/plans/index.ts",
     "./price-mover": "./src/price-mover.ts",
+    "./reference-price": "./src/reference-price.ts",
     "./swaps": "./src/swaps/index.ts",
     "./wallets": "./src/wallets/index.ts",
     "./workers": "./src/workers/index.ts"

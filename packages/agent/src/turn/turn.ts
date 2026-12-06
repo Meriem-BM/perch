@@ -13,9 +13,16 @@ import { loadContext } from "./context.ts";
 import { REPLIES } from "./replies.ts";
 import { type TurnDeps, type TurnResult, turnSession } from "./session.ts";
 
-function cardReply(card: Card): string {
-  if (card.kind === "swap") return card.swap.kind === "stop" ? REPLIES.stopCard : REPLIES.swapCard;
-  return card.kind === "plan" ? REPLIES.planCard : REPLIES.closeCard;
+function cardReply(card: Card, advice: string | null): string {
+  const reply =
+    card.kind === "swap"
+      ? card.swap.kind === "stop"
+        ? REPLIES.stopCard
+        : REPLIES.swapCard
+      : card.kind === "plan"
+        ? REPLIES.planCard
+        : REPLIES.closeCard;
+  return advice ? `${advice}\n\n${reply}` : reply;
 }
 
 export async function agentTurn(deps: TurnDeps, userId: bigint, text: string): Promise<TurnResult> {
@@ -31,12 +38,12 @@ export async function agentTurn(deps: TurnDeps, userId: bigint, text: string): P
   const context = await loadContext(deps.conversation, deps.services, userId);
 
   // 2 and 3. The models, then the output processors.
-  const { card, cardByCode, verdict, repaired } = await session.converse(context, context.history, perchTools);
+  const { card, cardByCode, advice, verdict, repaired } = await session.converse(context, context.history, perchTools);
 
   // 4. Choose what to send.
   if (card) {
     return session.finish(
-      { reply: cardReply(card), outcome: cardByCode ? "card_by_code" : "card", unbacked: [] },
+      { reply: cardReply(card, advice), outcome: cardByCode ? "card_by_code" : "card", unbacked: [] },
       true,
     );
   }

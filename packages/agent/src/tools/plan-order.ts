@@ -2,10 +2,21 @@ import { z } from "zod";
 
 import { DEFAULT_ORDER_HOURS, MAX_ORDER_HOURS, MIN_ORDER_HOURS, PlanError, untilAborted } from "@perch/common";
 import { defineTool, ToolUserError } from "@perch/core";
-import { fillRule, type Plan, planOrder, rangePrices, tokenAmount, usdcPerLink } from "@perch/services/orders";
+import {
+  fillRule,
+  type Plan,
+  planOrder,
+  rangePrices,
+  tokenAmount,
+  usdcPerLink,
+  usdcPerLinkToRatio,
+} from "@perch/services/orders";
+import { referenceNote } from "@perch/services/reference-price";
+import { sqrtPriceX96OfRatio } from "@perch/uniswap";
 
 import type { ToolContext } from "../context.ts";
 import { requirePool, requireUserNumber, requireWallet } from "./guards.ts";
+import { readReference, referenceFacts } from "./market.ts";
 
 export const planRangeOrderTool = defineTool({
   name: "plan_range_order",
@@ -52,9 +63,13 @@ export const planRangeOrderTool = defineTool({
       if (error instanceof PlanError) throw new ToolUserError(error.message);
       throw error;
     }
-    signal.throwIfAborted();
+    const reference = await readReference(ctx, signal);
+    const targetSqrt = sqrtPriceX96OfRatio(usdcPerLinkToRatio(args.target_price));
     const order = await ctx.services.saveProposal(ctx.userId, plan);
     ctx.card.offer({ kind: "plan", order });
+    if (reference) {
+      ctx.card.advise(referenceNote(plan.sellToken === "LINK" ? "sell" : "buy", "target", targetSqrt, reference));
+    }
     const [low, high] = rangePrices(plan);
     return {
       plan_id: order.id,
@@ -65,6 +80,7 @@ export const planRangeOrderTool = defineTool({
       expected_when_filled: `${tokenAmount(plan.buyToken, plan.expectedOutRaw)} plus fees`,
       stays_open_hours: plan.hours,
       price_now_usdc_per_link: usdcPerLink(pool.sqrtPriceX96),
+      reference: referenceFacts(reference, targetSqrt, "target_vs_reference_percent"),
       block: plan.planBlock,
       next_step:
         "Call request_approval with this plan_id to show the user the plan card with Approve / Cancel buttons.",

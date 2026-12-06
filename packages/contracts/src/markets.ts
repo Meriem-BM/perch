@@ -23,6 +23,8 @@ export type Market = {
   /** The token prices are quoted in. */
   quote: MarketToken;
   pool: { fee: number; tickSpacing: number };
+  /** An outside price for the base token (a Chainlink feed in USD), to compare the pool with. */
+  reference: { feed: Address; decimals: number; label: string };
 };
 
 /**
@@ -43,6 +45,8 @@ export const SEPOLIA_USDC_LINK = {
   base: { address: "0x779877A7B0D9E8603169DdbD7836e478b4624789", symbol: "LINK", decimals: 18, balanceSlot: 0n },
   quote: { address: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", symbol: "USDC", decimals: 6, balanceSlot: 9n },
   pool: { fee: 500, tickSpacing: 10 },
+  // Chainlink LINK/USD on Sepolia. Verified 2026-12-06 on chain: description() "LINK / USD", 8 decimals.
+  reference: { feed: "0xc59E3633BAAC79493d908e63626716e204A45EdF", decimals: 8, label: "Chainlink LINK/USD" },
 } as const satisfies Market;
 
 export const MARKETS = { [SEPOLIA_USDC_LINK.id]: SEPOLIA_USDC_LINK } as const satisfies Record<string, Market>;

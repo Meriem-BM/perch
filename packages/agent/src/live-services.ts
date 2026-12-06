@@ -3,6 +3,7 @@ import type { PublicClient } from "viem";
 import type { Db } from "@perch/db";
 import { historyOf } from "@perch/services/insights";
 import { currentOrder, getOrder, hasActiveOrder, insertProposal, planHash } from "@perch/services/orders";
+import { readReferencePrice } from "@perch/services/reference-price";
 import { activeStop, getSwap, insertSwapProposal, swapPlanHash } from "@perch/services/swaps";
 import { readBalances, walletAddressOf } from "@perch/services/wallets";
 import {
@@ -37,6 +38,7 @@ export function liveAgentServices(db: Db, client: PublicClient): AgentServices {
     activeStop: (userId) => activeStop(db, userId),
     poolSwaps: (pool, fromBlock, toBlock) => readPoolSwaps(client, pool, fromBlock, toBlock),
     poolPriceAt: (pool, blockNumber) => readPoolPriceAt(client, pool, blockNumber),
+    referencePrice: () => readReferencePrice(client),
     history: (userId, limit) => historyOf(db, userId, limit),
   };
 }

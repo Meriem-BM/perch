@@ -7,6 +7,7 @@ import type { AgentServices } from "@perch/agent";
 import { summarizeHistory } from "@perch/services/insights";
 import { type Order, type Plan, planHash } from "@perch/services/orders";
 import { APPROVAL_WINDOW_MINUTES } from "@perch/services/plans";
+import type { ReferencePrice } from "@perch/services/reference-price";
 import { spotRatio, type Swap, swapPlanHash, valueAt } from "@perch/services/swaps";
 import type { Balances } from "@perch/services/wallets";
 import type { PoolState, PoolSwap } from "@perch/uniswap";
@@ -26,6 +27,14 @@ export const EVAL_BALANCES: Balances = {
   link: 2n * 10n ** 18n,
 };
 
+/** Chainlink's LINK/USD as the fork rehearsal saw it: 7.4626 USD, read 10 minutes after its update. */
+export const EVAL_REFERENCE: ReferencePrice = {
+  label: "Chainlink LINK/USD",
+  answer: 746_268_750n,
+  decimals: 8,
+  updatedAt: new Date(Date.now() - 10 * 60_000),
+};
+
 export type World = {
   services: AgentServices;
   orders: Map<bigint, Order>;
@@ -43,6 +52,8 @@ export function createWorld(
     poolSwaps?: PoolSwap[];
     /** The pool's sqrtPrice at any earlier block. Default: unreadable (null). */
     openingSqrtPrice?: bigint;
+    /** The outside price. Default EVAL_REFERENCE; null when the feed can't be read. */
+    referencePrice?: ReferencePrice | null;
   } = {},
 ): World {
   const pool = options.pool === undefined ? EVAL_POOL : options.pool;
@@ -144,6 +155,8 @@ export function createWorld(
         (options.poolSwaps ?? []).filter((swap) => swap.blockNumber >= fromBlock && swap.blockNumber <= toBlock),
       ),
     poolPriceAt: () => Promise.resolve(options.openingSqrtPrice ?? null),
+    referencePrice: () =>
+      Promise.resolve(options.referencePrice === undefined ? EVAL_REFERENCE : options.referencePrice),
     history: (userId, limit) => {
       const newest = <T extends { id: bigint; userId: bigint }>(items: Iterable<T>) =>
         [...items]

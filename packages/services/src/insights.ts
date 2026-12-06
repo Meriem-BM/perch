@@ -79,6 +79,41 @@ export async function openingSqrtPrice(
   return (await readAt(fromBlock)) ?? (await readAt(first.blockNumber - 1n));
 }
 
+export type TargetHistory = {
+  /** True if the price touched the target at some point in the window. */
+  reached: boolean;
+  /** How many times the price moved from one side of the target to the other. */
+  crossings: number;
+};
+
+/**
+ * How the window's prices relate to a target, from the opening price (when known), each trade's
+ * resulting price and the price now, oldest first. Between two points the price moved one way, so
+ * a change of side between neighbours is one crossing.
+ */
+export function targetHistory(
+  pool: Pick<PoolState, "sqrtPriceX96">,
+  swaps: readonly PoolSwap[],
+  openingSqrt: bigint | null,
+  targetSqrt: bigint,
+): TargetHistory {
+  const prices = [
+    ...(openingSqrt === null ? [] : [openingSqrt]),
+    ...swaps.map((swap) => swap.sqrtPriceX96),
+    pool.sqrtPriceX96,
+  ];
+  const sides = prices.map((sqrt) => Math.sign(Number(sqrt - targetSqrt)));
+  let crossings = 0;
+  let last = 0;
+  for (const side of sides) {
+    if (side !== 0 && last !== 0 && side !== last) crossings++;
+    if (side !== 0) last = side;
+  }
+  const lowest = prices.reduce((a, b) => (b < a ? b : a));
+  const highest = prices.reduce((a, b) => (b > a ? b : a));
+  return { reached: lowest <= targetSqrt && targetSqrt <= highest, crossings };
+}
+
 /** USDC per LINK is k / sqrtP², so its change from `from` to `to` is from² / to² - 1. Toward zero. */
 export function priceChangeBps(fromSqrt: bigint, toSqrt: bigint): number {
   return Number(((fromSqrt * fromSqrt - toSqrt * toSqrt) * BPS) / (toSqrt * toSqrt));

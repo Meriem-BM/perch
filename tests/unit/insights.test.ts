@@ -1,14 +1,16 @@
-// What the agent reads: the market summary, results against the plan, and history.
+// What the agent reads: the market summary, a target's history, Chainlink's price, results against
+// the plan, and history.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardChannel, getMarketTool } from "@perch/agent";
-import { marketSummary, priceChangeBps, summarizeHistory, vsPlanBps } from "@perch/services/insights";
+import { cardChannel, checkTargetTool, getMarketTool } from "@perch/agent";
+import { marketSummary, priceChangeBps, summarizeHistory, targetHistory, vsPlanBps } from "@perch/services/insights";
 import { usdcPerLink, usdcPerLinkToRatio } from "@perch/services/orders";
+import { referenceText, vsReferenceBps } from "@perch/services/reference-price";
 import { getSqrtRatioAtTick, type PoolSwap, sqrtPriceX96OfRatio } from "@perch/uniswap";
 
-import { createWorld, EVAL_POOL, EVAL_USER } from "../../evals/harness/world.ts";
+import { createWorld, EVAL_POOL, EVAL_REFERENCE, EVAL_USER } from "../../evals/harness/world.ts";
 
 const at = (price: string) => sqrtPriceX96OfRatio(usdcPerLinkToRatio(price));
 const swap = (block: bigint, price: string, usdc: bigint, link: bigint): PoolSwap => ({
@@ -110,4 +112,47 @@ test("get_market tool: reads only the window it was asked for, and reports depth
   assert.equal(openedBody.change_measured_from, "window_opened");
   assert.equal(openedBody.high, usdcPerLink(at("15")));
   assert.deepEqual(Object.keys(body.price_impact_percent as object), ["sell_1_link", "sell_15_usdc"]);
+});
+
+test("Chainlink reference: exact gap to the pool price, either side", () => {
+  const at15 = { ...EVAL_REFERENCE, answer: 1_500_000_000n };
+  assert.equal(referenceText(EVAL_REFERENCE), "7.4626");
+  assert.ok(Math.abs(vsReferenceBps(at("15"), at15)) <= 1, "the same price: no gap");
+  assert.ok(Math.abs(vsReferenceBps(at("16.5"), at15) - 1000) <= 1, "16.5 is 10% above 15");
+  assert.ok(Math.abs(vsReferenceBps(at("12"), at15) + 2000) <= 1, "12 is 20% below 15");
+  const expected = (floatPrice(at("15")) / 7.4626875 - 1) * 10_000;
+  assert.ok(Math.abs(vsReferenceBps(at("15"), EVAL_REFERENCE) - expected) <= 1);
+});
+
+test("target history: reached when inside the window's range; each change of side is one crossing", () => {
+  const now = { sqrtPriceX96: at("15.2") };
+  const swaps = [swap(1n, "15.8", 1n, -1n), swap(2n, "16.3", 1n, -1n), swap(3n, "15.9", 1n, -1n)];
+  assert.deepEqual(targetHistory(now, swaps, at("15"), at("16")), { reached: true, crossings: 2 });
+  assert.deepEqual(targetHistory(now, swaps, at("15"), at("17")), { reached: false, crossings: 0 });
+  assert.deepEqual(targetHistory(now, [], null, at("15.2")), { reached: true, crossings: 0 }, "it is the price now");
+});
+
+test("check_target tool: distance, the last 24h against the target, and the target against Chainlink", async () => {
+  const world = createWorld({
+    pool: { ...EVAL_POOL, blockNumber: 10_000n },
+    poolSwaps: [swap(9_000n, "16.3", 1n, -1n), swap(9_500n, "15.4", 1n, -1n)],
+  });
+  const result = await checkTargetTool.invoke('{"target_price":"16"}', ctx(world), new AbortController().signal);
+  assert.equal(result.status, "success");
+  const body = JSON.parse(result.content) as Record<string, unknown>;
+  assert.equal(body.needs, "a rise");
+  assert.equal(body.reached_in_window, true);
+  assert.equal(body.times_crossed, 1, "16.3, then 15.4, then about 15 now");
+  const reference = body.reference as Record<string, unknown>;
+  assert.equal(reference.usd_per_link, "7.4626");
+  assert.match(String(reference.target_vs_reference_percent), /^\+114\.\d\d$/);
+
+  const blind = createWorld({ referencePrice: null });
+  const unread = await checkTargetTool.invoke('{"target_price":"16"}', ctx(blind), new AbortController().signal);
+  assert.equal(
+    (JSON.parse(unread.status === "success" ? unread.content : "{}") as Record<string, unknown>).reference,
+    "unavailable",
+  );
+  const bad = await checkTargetTool.invoke('{"target_price":"soon"}', ctx(world), new AbortController().signal);
+  assert.equal(bad.status, "refused");
 });

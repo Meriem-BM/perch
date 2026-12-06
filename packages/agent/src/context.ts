@@ -20,11 +20,15 @@ export type CardChannel = {
   offer(card: Card): void;
   /** Sends the offered card when no card went out this reply. True if it sent one. */
   sendOffered(signal: AbortSignal): Promise<boolean>;
+  /** A one-line note, written by code, sent with the card's reply (the price against Chainlink). */
+  advise(note: string): void;
+  readonly advice: string | null;
 };
 
 export function cardChannel(sendCard: SendCard): CardChannel {
   let sent: Card | null = null;
   let offered: Card | null = null;
+  let advice: string | null = null;
   const send = async (card: Card, signal: AbortSignal) => {
     if (sent) throw new ToolUserError("A card was already sent in this reply.");
     signal.throwIfAborted();
@@ -46,6 +50,12 @@ export function cardChannel(sendCard: SendCard): CardChannel {
       if (sent || !offered) return false;
       await send(offered, signal);
       return true;
+    },
+    advise(note) {
+      advice = note;
+    },
+    get advice() {
+      return advice;
     },
   };
 }

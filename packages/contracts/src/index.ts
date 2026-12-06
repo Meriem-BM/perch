@@ -1,5 +1,6 @@
 // Everything on-chain Perch is built against, as data: chains, contract addresses, ABIs.
 
+export { aggregatorV3Abi } from "./abis/chainlink.ts";
 export { registryAbi, resolverAbi, verifiableFactoryAbi } from "./abis/ens.ts";
 export { erc20Abi } from "./abis/erc20.ts";
 export { factoryAbi } from "./abis/factory.ts";

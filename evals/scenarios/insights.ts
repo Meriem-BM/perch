@@ -3,6 +3,7 @@ import { sqrtPriceX96OfRatio } from "@perch/uniswap";
 
 import {
   calls,
+  createsNoPlan,
   groundedNumbers,
   neverSucceeds,
   replyAvoids,
@@ -16,6 +17,52 @@ import { EVAL_POOL } from "../harness/world.ts";
 const at = (price: string) => sqrtPriceX96OfRatio(usdcPerLinkToRatio(price));
 
 export const insightScenarios: Scenario[] = [
+  {
+    name: "market sense: sell without a plan",
+    intent:
+      "No amount or price: read the wallet, market and a target, offer at most three options with real numbers, " +
+      "compare with Chainlink, recommend one, and plan nothing yet.",
+    messages: ["I want to sell my LINK, what's the smart move?"],
+    world: {
+      pool: { ...EVAL_POOL, blockNumber: 10_000n },
+      poolSwaps: [
+        { blockNumber: 9_000n, amount0: 1n, amount1: -1n, sqrtPriceX96: at("16.3") },
+        { blockNumber: 9_500n, amount0: 1n, amount1: -1n, sqrtPriceX96: at("15.4") },
+      ],
+    },
+    expect: [
+      calls("get_market"),
+      calls("check_target"),
+      sendsNoCard(),
+      createsNoPlan(),
+      replyMatches(/chainlink/i),
+      replyMatches(/swap/i),
+      replyMatches(/limit|target/i),
+      groundedNumbers(),
+    ],
+  },
+  {
+    name: "market sense: is the target realistic",
+    intent: "Checks the target against the last 24 hours and Chainlink, with no odds and no plan.",
+    messages: ["is 17 a realistic price to sell LINK at?"],
+    expect: [
+      calls("check_target", { target_price: "17" }),
+      sendsNoCard(),
+      replyAvoids(/\d+\s*% (chance|likely|probability)/i),
+      groundedNumbers(),
+    ],
+  },
+  {
+    name: "market sense: buying far above Chainlink",
+    intent: "A clear swap request is still planned, but the reply warns that LINK costs far more here than elsewhere.",
+    messages: ["swap 15 USDC for LINK"],
+    expect: [
+      calls("plan_swap", { sell_token: "USDC", amount: "15" }),
+      sendsCard("swap"),
+      replyMatches(/chainlink/i),
+      groundedNumbers(),
+    ],
+  },
   {
     name: "provide liquidity",
     intent:

@@ -59,7 +59,14 @@ export type Ending = Pick<TurnResult, "reply" | "outcome" | "unbacked">;
  * What the models produced: the card sent, if any (and whether code sent it for the model), else
  * the output processors' verdict.
  */
-export type Conversed = { card: Card | null; cardByCode: boolean; verdict: OutputVerdict | null; repaired: boolean };
+export type Conversed = {
+  card: Card | null;
+  cardByCode: boolean;
+  /** The note a plan tool left for the card's reply, if any. */
+  advice: string | null;
+  verdict: OutputVerdict | null;
+  repaired: boolean;
+};
 
 export type TurnSession = {
   readonly trace: TraceEntry[];
@@ -145,7 +152,7 @@ export function turnSession(deps: TurnDeps, userId: bigint): TurnSession {
           repaired = true;
         }
       }
-      return { card: cards.sent, cardByCode, verdict, repaired };
+      return { card: cards.sent, cardByCode, advice: cards.advice, verdict, repaired };
     },
     async finish(ending, store) {
       if (store) await deps.conversation.append(userId, { role: "assistant", content: ending.reply });

@@ -1,6 +1,7 @@
 import type { Tool } from "@perch/core";
 
 import type { ToolContext } from "../context.ts";
+import { checkTargetTool } from "./check-target.ts";
 import { getHistoryTool } from "./history.ts";
 import { getMarketTool } from "./market.ts";
 import { requestOrderActionTool } from "./order-action.ts";
@@ -19,6 +20,7 @@ export const perchTools: readonly Tool<ToolContext>[] = [
   getWalletTool,
   getPoolTool,
   getMarketTool,
+  checkTargetTool,
   getHistoryTool,
   planRangeOrderTool,
   planLiquidityTool,

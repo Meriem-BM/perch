@@ -242,14 +242,17 @@ describe("chat turn", () => {
     assert.deepEqual(recorder.runs[0]?.unbackedNumbers, ["17.5"]);
   });
 
-  test("a plan card replaces the model's text and stores the proposal", async () => {
+  test("a plan card replaces the model's text with code's note on the target against Chainlink", async () => {
     const model = scriptedModel([
       callTool("plan_range_order", { sell_token: "LINK", amount: "0.25", target_price: "16" }),
       (request) => callTool("request_approval", { plan_id: lastToolResult(request).plan_id }),
     ]);
     const { deps, world, cards } = setup(model);
     const turn = await agentTurn(deps, EVAL_USER, "sell 0.25 LINK if it reaches 16 USDC");
-    assert.equal(turn.reply, REPLIES.planCard);
+    assert.equal(
+      turn.reply,
+      `Your target is **114.39% above** Chainlink LINK/USD (7.4626 USD). That's a good price to sell.\n\n${REPLIES.planCard}`,
+    );
     assert.equal(turn.outcome, "card");
     assert.deepEqual(cards, ["plan"]);
     assert.deepEqual(
@@ -267,9 +270,10 @@ describe("chat turn", () => {
     const turn = await agentTurn(deps, EVAL_USER, "swap 0.1 LINK for USDC");
     assert.deepEqual(cards, ["swap"]);
     assert.equal(turn.outcome, "card_by_code");
-    assert.equal(turn.reply, REPLIES.swapCard);
+    assert.match(turn.reply, /^LINK trades here \*\*\d+\.\d\d% above\*\* Chainlink .*That's a good price to sell\./);
+    assert.ok(turn.reply.endsWith(REPLIES.swapCard));
     assert.equal(recorder.runs[0]?.outcome, "card_by_code");
-    assert.equal((await conversation.recent(EVAL_USER, 10)).at(-1)?.content, REPLIES.swapCard);
+    assert.equal((await conversation.recent(EVAL_USER, 10)).at(-1)?.content, turn.reply);
   });
 
   test("a stop-loss uses only the user's numbers, and one at a time", async () => {

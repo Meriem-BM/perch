@@ -3,10 +3,12 @@ import { z } from "zod";
 import { PlanError, untilAborted } from "@perch/common";
 import { defineTool, ToolUserError } from "@perch/core";
 import { parseAmount, tokenAmount, usdcPerLink } from "@perch/services/orders";
+import { referenceNote } from "@perch/services/reference-price";
 import { MAX_SLIPPAGE_BPS, planMarketSwap } from "@perch/services/swaps";
 
 import type { ToolContext } from "../context.ts";
 import { requirePool, requireUserNumber, requireWallet, slippageBps } from "./guards.ts";
+import { readReference, referenceFacts } from "./market.ts";
 
 export const planSwapTool = defineTool({
   name: "plan_swap",
@@ -50,9 +52,12 @@ export const planSwapTool = defineTool({
       if (error instanceof PlanError) throw new ToolUserError(error.message);
       throw error;
     }
-    signal.throwIfAborted();
+    const reference = await readReference(ctx, signal);
     const swap = await ctx.services.saveSwapProposal(ctx.userId, plan);
     ctx.card.offer({ kind: "swap", swap });
+    if (reference) {
+      ctx.card.advise(referenceNote(args.sell_token === "LINK" ? "sell" : "buy", "now", pool.sqrtPriceX96, reference));
+    }
     return {
       swap_id: swap.id,
       sell: tokenAmount(plan.tokenIn, plan.amountInRaw),
@@ -61,6 +66,7 @@ export const planSwapTool = defineTool({
       slippage_percent: plan.slippageBps / 100,
       price_impact_percent: (plan.priceImpactBps ?? 0) / 100,
       price_now_usdc_per_link: usdcPerLink(pool.sqrtPriceX96),
+      reference: referenceFacts(reference, pool.sqrtPriceX96, "pool_vs_reference_percent"),
       block: plan.planBlock,
       next_step: "Call request_swap_approval with this swap_id to show the user the swap card.",
     };
