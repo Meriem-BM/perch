@@ -2,7 +2,7 @@
 // The ENS handoff: perch.eth names the current worker, so a replacement can finish your order.
 import Network from "@lucide/astro/icons/network";
 
-import { ENS_URL } from "../site.ts";
+import { ENS_URL, HANDOFF_TEST_URL } from "../site.ts";
 import Icon from "./Icon.astro";
 
 /** perch.eth's records after a handoff, as the card shows them. */
@@ -80,5 +80,8 @@ const steps = [
     result is checked on chain: perch.eth resolves to the new worker, and the old one can no longer write the record or
     close the order. Send /status in the chat to see which worker serves you, or{" "}
     <a href={ENS_URL}>view perch.eth on Sepolia</a>.
+  </p>
+  <p class="honest">
+    Want to test the handoff yourself, without keys? <a href={HANDOFF_TEST_URL}>Here's how</a>.
   </p>
 </section>

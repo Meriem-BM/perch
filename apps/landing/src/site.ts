@@ -13,3 +13,6 @@ export const ENS_URL = "https://sepolia.app.ens.domains/perch.eth";
 
 /** The source code. */
 export const GITHUB_URL = "https://github.com/Meriem-BM/perch";
+
+/** The README steps for testing the ENS handoff without keys. */
+export const HANDOFF_TEST_URL = `${GITHUB_URL}#test-the-handoff-yourself`;

@@ -198,7 +198,7 @@ describe("mini app and landing", () => {
     const page = await app.inject({ method: "GET", url: "/" });
     assert.equal(page.statusCode, 200);
     assert.match(page.headers["content-type"] ?? "", /text\/html/);
-    assert.match(page.body, /Try the Telegram demo/);
+    assert.match(page.body, /Open in Telegram/);
     const stylesheet = /href="(\/_astro\/[^"]+\.css)"/.exec(page.body)?.[1];
     assert.ok(stylesheet, "the page links its built stylesheet");
     assert.equal((await app.inject({ method: "GET", url: stylesheet })).statusCode, 200);

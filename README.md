@@ -71,6 +71,61 @@ perch.eth is registered in the ENSv2 registry on Sepolia with its own Permission
 | Automatic failover when the current worker goes silent       | [failover.ts:29](https://github.com/Meriem-BM/perch/blob/5d746d0ba55cd2aa77d26ea3e8a83c5692980d9b/packages/services/src/workers/failover.ts#L29) `failoverTick`                                                                                                                                                   |
 | Owner setup on the real ENSv2 contracts                      | [`integrations/ens/src/setup.ts`](https://github.com/Meriem-BM/perch/blob/5d746d0ba55cd2aa77d26ea3e8a83c5692980d9b/integrations/ens/src/setup.ts), `pnpm ens:setup`                                                                                                                                               |
 
+#### Test the handoff yourself
+
+Nothing below needs keys or sends a transaction.
+
+**1. Check the name and the live worker (1 minute, no install).**
+
+- Open [perch.eth in the ENS app](https://sepolia.app.ens.domains/perch.eth) and read the `agent-endpoint[a2a]` record. It holds the URL of the worker serving Perch right now.
+- Open that URL with `/health` at the end. The worker says who it is and whether it holds the lease, for example `{"worker":"backup","current":true}`.
+- Open `/.well-known/agent-card.json` on the same URL: the A2A agent card names the same URL.
+- Send `/status` to [@perchai](https://t.me/perchai). The bot reads the same record and tells you which worker answered and whether perch.eth points to it.
+
+Or run all of it, plus the on-chain permission check, in one command from a clone (Node 24 and pnpm, no `.env`):
+
+```sh
+pnpm install
+pnpm ens:check
+```
+
+```text
+ok    agent-endpoint[a2a] = https://worker-production-a7f34716.up.railway.app
+ok    agent-context = "Perch: a Telegram agent that places Uniswap v3 limit orders (range orders) on Se..."
+ok    the worker at that URL answers: backup (0xd576C4Bd8bb694D54748B5800e907747cbfC2602)
+ok    it holds the lease and is serving orders: yes
+ok    its agent card names the same URL: https://worker-production-a7f34716.up.railway.app
+ok    on chain, backup may write agent-endpoint[a2a] on resolver 0xf502C652810914F3402b1af04a554436d06CAeEe: yes
+```
+
+**2. Read the live failover on Etherscan (2 minutes).** The [table at the top](#perch) is the Dec 6 failover, in order. What to look for:
+
+- the revoke: the primary loses the `SET_TEXT` role on the `agent-endpoint[a2a]` record, so it can no longer point perch.eth anywhere;
+- the grant: the backup gets that role, for that one record only;
+- the publish: the backup itself (not an admin) writes its own URL with `setText`;
+- the operator move: the order's position NFT gets the backup as its approved operator, which replaces the primary;
+- the close: the backup removes the liquidity and collects to the user's wallet, not to itself.
+
+**3. Run the whole handoff on your machine (5 minutes).** This runs the full flow on a local fork of Sepolia against the real ENSv2 contracts and the real Uniswap pool. It needs Docker and [Foundry](https://getfoundry.sh) (`anvil`), uses anvil's public test keys in place of Turnkey, and sends nothing to Sepolia.
+
+```sh
+pnpm test:handoff
+```
+
+```text
+✔ owner setup: perch.eth gets its own PermissionedResolver (MetaMask txs, owner impersonated)
+✔ first handoff makes the primary worker current: lease, grant, primary publishes its own URL; context set by admin
+✔ an order placed while primary is current makes primary the position's operator
+✔ handoff primary -> backup: ENS points to backup, primary's endpoint write and primary's close are refused on chain
+✔ primary's process is fenced: it neither watches nor closes once the lease moved
+✔ backup closes the order as operator, collecting to the user's wallet
+✔ handing back to primary and re-running a handoff are idempotent
+✔ failover: backup leaves a live primary alone, and a silent one that still answers /health
+✔ failover: primary silent and not answering; backup takes over by itself and closes its order
+```
+
+The test: [`tests/fork/ens-handoff.test.ts`](tests/fork/ens-handoff.test.ts). The check: [`scripts/ens/check.ts`](scripts/ens/check.ts).
+
 ## Setup
 
 Node 24, pnpm 11, Docker, Foundry (for fork and integration tests).
