@@ -3,11 +3,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { ConfigError } from "@perch/common";
+import { ConfigError, silentLogger } from "@perch/common";
 import { chainConfig, channelsConfig, miniappConfig, turnkeyConfig } from "@perch/config";
 import { rangePrices, usdcPerLinkToRatio } from "@perch/services/orders";
 import { withinMoveLimit } from "@perch/services/price-mover";
-import { signRequest, verifyRequest } from "@perch/services/workers";
+import { HANDOFF_STEP_RETRIES, handoffStep, signRequest, verifyRequest } from "@perch/services/workers";
 import { getTickAtSqrtRatio, sqrtPriceX96OfRatio } from "@perch/uniswap";
 import { fillHint, firstOrderText, firstTarget, statusText } from "@perch/worker/bot";
 import { rateLimit } from "@perch/worker/limits";
@@ -23,6 +23,24 @@ describe("gateway signatures", () => {
     assert.equal(verifyRequest("secret", body, timestamp, signature, now + 61_000), false);
     assert.equal(verifyRequest("secret", body, undefined, signature, now), false);
     assert.equal(verifyRequest("secret", body, timestamp, "zz", now), false);
+  });
+});
+
+describe("handoff steps", () => {
+  const mined = (status: "success" | "reverted") => ({ hash: `0x${"1".repeat(64)}` as const, status, blockNumber: 1n });
+
+  test("a step reverted on chain is tried again under a new action ID, a bounded number of times", async () => {
+    const ids: string[] = [];
+    const flaky = await handoffStep(silentLogger, "handoff:2:grant:backup", (id) => {
+      ids.push(id);
+      return Promise.resolve(mined(ids.length === 1 ? "reverted" : "success"));
+    });
+    assert.equal(flaky.status, "success");
+    assert.deepEqual(ids, ["handoff:2:grant:backup", "handoff:2:grant:backup:retry1"]);
+    let sends = 0;
+    const stuck = await handoffStep(silentLogger, "a", () => (sends++, Promise.resolve(mined("reverted"))));
+    assert.equal(stuck.status, "reverted");
+    assert.equal(sends, 1 + HANDOFF_STEP_RETRIES);
   });
 });
 
