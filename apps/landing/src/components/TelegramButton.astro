@@ -1,0 +1,16 @@
+---
+// The call to action: opens Perch in Telegram.
+import { TELEGRAM_URL } from "../site.ts";
+import Telegram from "./icons/Telegram.astro";
+
+interface Props {
+  label: string;
+  small?: boolean;
+}
+
+const { label, small = false } = Astro.props;
+---
+
+<a class:list={["button", { small }]} href={TELEGRAM_URL}>
+  <Telegram /> {label}
+</a>

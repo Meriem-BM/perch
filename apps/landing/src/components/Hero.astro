@@ -1,0 +1,62 @@
+---
+// The promise, the call to action, and a price alert next to what Perch sends instead.
+import Bell from "@lucide/astro/icons/bell";
+import Check from "@lucide/astro/icons/check";
+
+import Icon from "./Icon.astro";
+import Telegram from "./icons/Telegram.astro";
+import TelegramButton from "./TelegramButton.astro";
+import Toast from "./Toast.astro";
+
+const ticks = ["Free test tokens", "Nothing runs until you approve"];
+---
+
+<section class="hero wrap">
+  <div class="aurora" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <h1>
+      <span>Set your trade.</span>
+      <span class="tint">Stop watching the chart.</span>
+    </h1>
+    <p class="lead">
+      Tell Perch what to trade on Uniswap and when, right in Telegram. Approve it once, and Perch handles it when the
+      price gets there.
+    </p>
+    <div class="actions">
+      <TelegramButton label="Try the Telegram demo" />
+      <a class="text-link" href="#handoff">
+        See the ENS handoff
+      </a>
+    </div>
+    <ul class="ticks">
+      {ticks.map((tick) => (
+        <li>
+          <Icon icon={Check} /> {tick}
+        </li>
+      ))}
+    </ul>
+    <div class="channels">
+      <span class="channel">
+        <Telegram brand /> Telegram
+      </span>
+      <span class="channels-note">The first channel. More chat apps can follow.</span>
+    </div>
+  </div>
+
+  <figure class="versus">
+    <div class="versus-stage">
+      <Toast from="Price alert" class="toast-alert">
+        <span class="alert-icon" slot="icon">
+          <Icon icon={Bell} />
+        </span>
+        LINK reached 16 USDC. Open the app to trade.
+      </Toast>
+      <Toast from="Perch" class="toast-perch">
+        <img src="/assets/perch-mark.svg" alt="" width="32" height="32" slot="icon" />
+        Sold 0.25 LINK at 16 USDC. Done while you were away.
+      </Toast>
+    </div>
+    <figcaption>A price alert tells you to come back and trade. Perch does the trade you already approved.</figcaption>
+  </figure>
+</section>

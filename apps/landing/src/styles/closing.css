@@ -1,0 +1,64 @@
+/* Closing band */
+
+.closing {
+  position: relative;
+  overflow: hidden;
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  border-radius: 40px 40px 0 0;
+  background: var(--card);
+  color: #ffffff;
+}
+
+.closing-glow {
+  position: absolute;
+  inset: -40% -10% auto;
+  height: 120%;
+  background:
+    radial-gradient(40% 50% at 35% 40%, rgb(252 114 255 / 34%), transparent 70%),
+    radial-gradient(36% 46% at 65% 50%, rgb(123 97 255 / 34%), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.closing-inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding-block: 104px 40px;
+  text-align: center;
+}
+
+.closing-mark {
+  filter: drop-shadow(0 12px 28px rgb(252 114 255 / 45%));
+}
+
+.closing h2 {
+  max-width: 14ch;
+  font-size: clamp(36px, 5vw, 60px);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  width: 100%;
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 60%);
+  font-size: 14px;
+}
+
+.foot p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.foot svg {
+  width: 16px;
+  height: 16px;
+}

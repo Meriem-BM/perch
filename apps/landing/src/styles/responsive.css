@@ -1,0 +1,82 @@
+/* Narrow screens */
+
+@media (max-width: 1100px) {
+  .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px 80px;
+  }
+
+  .aurora {
+    inset: 30% -40% -10% -40%;
+  }
+
+  .timeline,
+  .more-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .handoff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .nav {
+    gap: 16px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .lead {
+    font-size: 17px;
+  }
+
+  .versus-stage {
+    padding: 32px 18px 36px;
+  }
+
+  .timeline,
+  .more-grid,
+  .safety-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .safety-strip > div + div {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .story,
+  .more,
+  .safety {
+    padding-block: 64px;
+  }
+
+  .handoff {
+    padding-block: 16px 64px;
+  }
+
+  .handoff-steps li {
+    padding: 20px 20px 20px 64px;
+  }
+
+  .handoff-steps li::before {
+    left: 20px;
+  }
+
+  .closing {
+    border-radius: 28px 28px 0 0;
+  }
+}

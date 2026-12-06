@@ -1,0 +1,22 @@
+---
+// A phone notification: an icon, who sent it, "now", and one line.
+interface Props {
+  from: string;
+  class?: string;
+}
+
+const { from, class: className } = Astro.props;
+---
+
+<div class:list={["toast", className]}>
+  <slot name="icon" />
+  <div>
+    <p class="toast-head">
+      <strong>{from}</strong>
+      <span>now</span>
+    </p>
+    <p>
+      <slot />
+    </p>
+  </div>
+</div>

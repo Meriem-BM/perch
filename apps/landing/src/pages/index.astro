@@ -1,0 +1,25 @@
+---
+import Closing from "../components/Closing.astro";
+import Handoff from "../components/Handoff.astro";
+import Hero from "../components/Hero.astro";
+import More from "../components/More.astro";
+import Nav from "../components/Nav.astro";
+import Safety from "../components/Safety.astro";
+import Timeline from "../components/Timeline.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Perch: set your trade, stop watching the chart"
+  description="Tell Perch what to trade on Uniswap and when, right in Telegram. Approve it once, and Perch handles it when the price gets there."
+>
+  <Nav />
+  <main>
+    <Hero />
+    <Timeline />
+    <Handoff />
+    <More />
+    <Safety />
+  </main>
+  <Closing />
+</Base>

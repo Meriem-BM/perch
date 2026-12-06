@@ -1,0 +1,78 @@
+---
+// One order, start to finish, in five steps.
+import Eye from "@lucide/astro/icons/eye";
+import ExternalLink from "@lucide/astro/icons/external-link";
+
+import { PROOF_TX_URL } from "../site.ts";
+import Beat from "./Beat.astro";
+import Icon from "./Icon.astro";
+import Toast from "./Toast.astro";
+---
+
+<section class="story wrap" id="how">
+  <h2>
+    <span class="quiet">You say it once.</span>
+    <span>Perch keeps watch.</span>
+  </h2>
+  <ol class="timeline">
+    <Beat title="You ask">
+      <p class="msg me" slot="scene">
+        sell 0.25 LINK if it hits 16
+      </p>
+      In your own words, in Telegram.
+    </Beat>
+
+    <Beat title="You approve">
+      <div class="mini-card" slot="scene">
+        <p>
+          <strong>Sell 0.25 LINK at 16 USDC</strong>
+        </p>
+        <p>You get about 4 USDC</p>
+        <div class="mini-buttons">
+          <span class="yes">Approve</span>
+          <span>Cancel</span>
+        </div>
+      </div>
+      The card shows the exact numbers, priced from the chain.
+    </Beat>
+
+    <Beat title="Perch keeps watch">
+      <div class="watch" slot="scene">
+        <div class="watch-row">
+          <span>Now 14.69</span>
+          <span>Target 16</span>
+        </div>
+        <div class="watch-bar">
+          <span></span>
+        </div>
+        <p class="watch-note">
+          <Icon icon={Eye} /> You can close the chat.
+        </p>
+      </div>
+      Your order waits in the Uniswap pool. Perch tracks it for you.
+    </Beat>
+
+    <Beat title="The price gets there">
+      <Fragment slot="scene">
+        <svg class="cross" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 26 H200" stroke="#fc72ff" stroke-width="1.5" stroke-dasharray="5 5" fill="none"></path>
+          <path d="M0 74 H50 V62 H96 V44 H140 V20 H200" stroke="#7b61ff" stroke-width="2.5" fill="none"></path>
+          <circle cx="140" cy="26" r="6" fill="#fc72ff" stroke="#222222" stroke-width="2.5"></circle>
+        </svg>
+        <p class="cross-label">16 USDC</p>
+      </Fragment>
+      LINK reaches 16 and the pool fills your order at your price.
+    </Beat>
+
+    <Beat title="You get the receipt">
+      <Toast from="Perch" slot="scene">
+        <img src="/assets/perch-mark.svg" alt="" width="28" height="28" slot="icon" />
+        Done. Sold 0.25 LINK for 4 USDC. It's in your wallet.
+      </Toast>
+      Perch moves the USDC to your wallet and links the transaction.
+    </Beat>
+  </ol>
+  <a class="proof" href={PROOF_TX_URL}>
+    <Icon icon={ExternalLink} /> See a real Perch trade on Sepolia Etherscan
+  </a>
+</section>

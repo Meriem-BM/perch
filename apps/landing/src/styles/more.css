@@ -1,0 +1,16 @@
+/* Also in the chat */
+
+.more {
+  padding-top: 24px;
+}
+
+.more h2 {
+  font-size: clamp(26px, 3vw, 32px);
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}

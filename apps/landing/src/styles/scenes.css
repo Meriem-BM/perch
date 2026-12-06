@@ -1,0 +1,237 @@
+/* Cards that hold a small product scene */
+
+.tile,
+.beat {
+  padding: 8px 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.tile .scene {
+  height: 156px;
+}
+
+.tile h3,
+.beat h3 {
+  margin: 16px 12px 2px;
+}
+
+.tile > p,
+.beat > p {
+  margin-inline: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 19px;
+  background: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* Chat bubbles, styled after Telegram but in Perch's colours */
+
+.msg {
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+
+.msg.me {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: linear-gradient(135deg, #f25ff5, #a35cff);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.msg.bot {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: var(--raised);
+}
+
+.scene-chat {
+  background: linear-gradient(160deg, #221a33, #2a1a2c);
+}
+
+.toast {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 60%);
+  color: var(--ink);
+  text-align: left;
+}
+
+.toast img {
+  border-radius: 50%;
+}
+
+.toast-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toast-head span {
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+/* The liquidity range, as in the dashboard */
+
+.scene-range {
+  gap: 14px;
+  background: linear-gradient(160deg, #15261c, #202022);
+}
+
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.pair svg {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.pair svg + svg {
+  margin-left: -14px;
+  box-shadow: 0 0 0 2px var(--soft);
+}
+
+.pair em {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(64 182 107 / 16%);
+  color: var(--green);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.rail {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #3a3a3e;
+}
+
+.band {
+  position: absolute;
+  inset: 0 22% 0 26%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2b9a56, var(--green));
+}
+
+.now {
+  position: absolute;
+  top: 50%;
+  left: 44%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #131313;
+  border-radius: 50%;
+  background: var(--pink-button);
+  box-shadow: 0 2px 8px rgb(212 62 215 / 50%);
+  transform: translate(-50%, -50%);
+}
+
+.rail-labels {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 24% 20%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* The dashboard chart */
+
+.scene-chart {
+  gap: 6px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-head strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.down {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(255 95 82 / 14%);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scene-chart svg {
+  width: 100%;
+  height: 56px;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--page);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.segments span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.segments .on {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* The page's one moment of motion: the notifications arrive in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .versus .toast {
+    animation: arrive 640ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: 200ms;
+  }
+
+  .versus .toast-perch {
+    animation-delay: 1000ms;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}

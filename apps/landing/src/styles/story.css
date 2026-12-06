@@ -1,0 +1,174 @@
+/* One order, start to finish */
+
+.story,
+.more,
+.safety {
+  padding-block: 96px;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: beat;
+}
+
+.beat {
+  counter-increment: beat;
+}
+
+.beat .scene {
+  height: 150px;
+  padding: 12px;
+  background:
+    radial-gradient(80% 90% at 50% 100%, rgb(252 114 255 / 14%), transparent 70%),
+    radial-gradient(70% 80% at 0% 0%, rgb(123 97 255 / 10%), transparent 70%), var(--soft);
+}
+
+.beat h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.beat h3::before {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+  font-size: 13px;
+  font-weight: 800;
+  content: counter(beat);
+}
+
+.beat > p {
+  font-size: 14px;
+}
+
+.beat .msg.me {
+  align-self: center;
+}
+
+.mini-card {
+  display: grid;
+  gap: 4px;
+  align-self: center;
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 60%);
+  font-size: 12.5px;
+}
+
+.mini-card p:nth-child(2) {
+  color: var(--muted);
+}
+
+.mini-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-buttons span {
+  padding: 5px;
+  border-radius: 9px;
+  background: #3a3a3e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mini-buttons .yes {
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+}
+
+.watch {
+  display: grid;
+  gap: 10px;
+}
+
+.watch-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.watch-row span:last-child {
+  color: var(--pink-ink);
+}
+
+.watch-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #3a3a3e;
+}
+
+.watch-bar span {
+  display: block;
+  width: 62%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--violet), var(--pink));
+}
+
+.watch-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.watch-note svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cross {
+  width: 100%;
+  height: 92px;
+}
+
+.cross-label {
+  align-self: flex-start;
+  margin-top: -100px;
+  color: var(--pink-ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.beat .toast {
+  padding: 9px 10px;
+  font-size: 12.5px;
+}
+
+.beat .toast img {
+  width: 24px;
+  height: 24px;
+}
+
+.proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  color: var(--pink-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.proof svg {
+  width: 17px;
+  height: 17px;
+}

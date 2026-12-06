@@ -1,0 +1,175 @@
+/* ENS handoff */
+
+.handoff {
+  padding-block: 32px 96px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgb(91 133 255 / 14%);
+  color: #8fb0ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tag svg {
+  width: 17px;
+  height: 17px;
+}
+
+.section-lead {
+  max-width: 40em;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.handoff-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.ens-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgb(91 133 255 / 16%), transparent 70%),
+    radial-gradient(60% 60% at 0% 100%, rgb(252 114 255 / 10%), transparent 70%), var(--card);
+}
+
+.ens-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.ens-head .pill {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ens-key {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+}
+
+.ens-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-weight: 700;
+}
+
+.ens-row em {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.ens-row .node {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ens-row.old {
+  color: var(--quiet);
+  text-decoration: line-through;
+  text-decoration-color: rgb(255 255 255 / 30%);
+}
+
+.ens-row.old .node {
+  background: var(--quiet);
+}
+
+.ens-row.old em {
+  background: rgb(255 95 82 / 14%);
+  color: var(--red);
+}
+
+.ens-row.new .node {
+  background: var(--green);
+  box-shadow: 0 0 0 4px rgb(64 182 107 / 22%);
+}
+
+.ens-row.new em {
+  background: rgb(64 182 107 / 16%);
+  color: var(--green);
+}
+
+.handoff-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--card);
+  list-style: none;
+  counter-reset: hand;
+}
+
+.handoff-steps li {
+  position: relative;
+  padding: 24px 28px 24px 76px;
+  counter-increment: hand;
+}
+
+.handoff-steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.handoff-steps li::before {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(91 133 255 / 14%);
+  color: #8fb0ff;
+  font-size: 14px;
+  font-weight: 800;
+  content: counter(hand);
+}
+
+.handoff-steps p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.honest {
+  max-width: 52em;
+  margin-top: 20px;
+  color: var(--quiet);
+  font-size: 14px;
+}

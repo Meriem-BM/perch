@@ -1,0 +1,36 @@
+/* Safety */
+
+.safety-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 48px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--card);
+}
+
+.safety-strip > div {
+  padding: 28px 24px 30px;
+}
+
+.safety-strip > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.safety-strip p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 18px;
+  border-radius: 13px;
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+}

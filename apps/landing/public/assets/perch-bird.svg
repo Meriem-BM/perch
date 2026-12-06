@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 186 420 296" role="img" aria-label="Perch">
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="150" y1="200" x2="540" y2="470">
+      <stop offset="0" stop-color="#FC72FF"/>
+      <stop offset="1" stop-color="#7B4DFF"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#ink)">
+    <!-- tail, body, head, beak -->
+    <path d="M238 372 L150 452 L200 450 L270 404 Z"/>
+    <ellipse cx="330" cy="345" rx="112" ry="80" transform="rotate(-22 330 345)"/>
+    <circle cx="404" cy="252" r="58"/>
+    <path d="M452 238 L506 256 L452 272 Z"/>
+    <!-- leaf -->
+    <path d="M470 462 C488 430 520 424 540 430 C528 452 500 466 470 462 Z"/>
+  </g>
+  <!-- eye and wing in white over the body -->
+  <circle cx="418" cy="242" r="10" fill="#fff"/>
+  <path d="M262 352 C300 312 352 300 392 318" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".45"/>
+  <!-- legs and branch -->
+  <g stroke="url(#ink)" stroke-linecap="round">
+    <path d="M318 412 L312 452 M356 404 L352 452" stroke-width="12"/>
+    <path d="M140 462 L520 462" stroke-width="18"/>
+  </g>
+</svg>

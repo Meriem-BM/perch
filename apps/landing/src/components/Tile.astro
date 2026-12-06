@@ -1,0 +1,16 @@
+---
+// A feature in "Also in the chat": a small product scene, a name, one line.
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<article class="tile">
+  <slot name="scene" />
+  <h3>{title}</h3>
+  <p>
+    <slot />
+  </p>
+</article>

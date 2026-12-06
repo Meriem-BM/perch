@@ -1,0 +1,82 @@
+---
+// The ENS handoff: perch.eth names the current worker, so a replacement can finish your order.
+import Network from "@lucide/astro/icons/network";
+
+import Icon from "./Icon.astro";
+
+/** perch.eth's records after a handoff, as the card shows them. */
+const records = [
+  {
+    key: "agent-endpoint[a2a]",
+    rows: [
+      { worker: "primary", state: "Offline", old: true },
+      { worker: "backup", state: "Current" },
+    ],
+  },
+  { key: "Order #1, close right", rows: [{ worker: "backup", state: "Operator" }] },
+];
+
+const steps = [
+  {
+    title: "The primary worker goes offline",
+    text: "Your order is still open in the Uniswap pool, and its state is saved.",
+  },
+  {
+    title: "perch.eth points to the backup",
+    text: "The name's endpoint record now names the backup, and the primary loses the right to write it, on chain.",
+  },
+  {
+    title: "The backup finishes your order",
+    text: "Your wallet makes the backup the order's operator, which removes the primary. Same chat, same order.",
+  },
+];
+---
+
+<section class="handoff wrap" id="handoff">
+  <p class="tag">
+    <Icon icon={Network} /> ENS handoff
+  </p>
+  <h2>
+    <span class="quiet">Same Perch. Same order.</span>
+    <span>Different worker.</span>
+  </h2>
+  <p class="section-lead">
+    Perch keeps one ENS name, perch.eth, even when the server behind it changes. The chat finds the current worker
+    through that name, so if one goes offline, a replacement picks up the order you already approved. You don't start
+    over.
+  </p>
+  <div class="handoff-grid">
+    <div class="ens-card">
+      <div class="ens-head">
+        <img src="/assets/perch-bird.svg" alt="" width="40" height="28" />
+        <strong>perch.eth</strong>
+        <span class="pill">Sepolia</span>
+      </div>
+      {records.map(({ key, rows }) => (
+        <>
+          <p class="ens-key">{key}</p>
+          {rows.map(({ worker, state, old }) => (
+            <div class:list={["ens-row", old ? "old" : "new"]}>
+              <span class="node" />
+              <span>{worker}</span>
+              <em>{state}</em>
+            </div>
+          ))}
+        </>
+      ))}
+    </div>
+    <ol class="handoff-steps">
+      {steps.map(({ title, text }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="honest">
+    Today the operator starts a handoff with one command. Each step is a recorded transaction, and the result is checked
+    on chain: perch.eth resolves to the new worker, and the old one can no longer write the record or close the order.
+    Send /status in the chat to see which worker serves you.
+  </p>
+</section>

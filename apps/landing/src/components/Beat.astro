@@ -1,0 +1,18 @@
+---
+// One step of the timeline: a small scene, then what happens.
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<li class="beat">
+  <div class="scene">
+    <slot name="scene" />
+  </div>
+  <h3>{title}</h3>
+  <p>
+    <slot />
+  </p>
+</li>

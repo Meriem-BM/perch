@@ -1,0 +1,66 @@
+---
+// What else Perch does in the chat: stop-losses, liquidity, the dashboard.
+import TokenLink from "./icons/TokenLink.astro";
+import TokenUsdc from "./icons/TokenUsdc.astro";
+import Tile from "./Tile.astro";
+---
+
+<section class="more wrap">
+  <h2>Also in the chat</h2>
+  <div class="more-grid">
+    <Tile title="Stop-loss">
+      <div class="scene scene-chat" slot="scene">
+        <p class="msg me">sell 0.1 LINK if it drops to 14.5</p>
+        <p class="msg bot">Stop-loss armed. I'll sell if LINK falls to 14.5.</p>
+      </div>
+      Sells if the price falls to your trigger, never for less than the minimum on the card.
+    </Tile>
+
+    <Tile title="Liquidity">
+      <div class="scene scene-range" slot="scene">
+        <div class="pair">
+          <TokenLink />
+          <TokenUsdc />
+          <span>LINK / USDC</span>
+          <em>In range</em>
+        </div>
+        <div class="rail">
+          <span class="band"></span>
+          <span class="now"></span>
+        </div>
+        <div class="rail-labels">
+          <span>14</span>
+          <span>16</span>
+        </div>
+      </div>
+      Earn the pool's fees in a price range you pick. Perch tells you when it leaves the range.
+    </Tile>
+
+    <Tile title="Dashboard">
+      <div class="scene scene-chart" slot="scene">
+        <div class="chart-head">
+          <p>
+            <strong>14.6875</strong> USDC
+          </p>
+          <span class="down">-2.08%</span>
+        </div>
+        <svg viewBox="0 0 240 70" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#fc72ff" stop-opacity="0.35"></stop>
+              <stop offset="1" stop-color="#fc72ff" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M0 18 H92 V30 H150 V46 H240 V70 H0 Z" fill="url(#fill)"></path>
+          <path d="M0 18 H92 V30 H150 V46 H240" fill="none" stroke="#fc72ff" stroke-width="2.5"></path>
+        </svg>
+        <div class="segments">
+          <span>1h</span>
+          <span>6h</span>
+          <span class="on">24h</span>
+        </div>
+      </div>
+      Your order against the price, your wallet and the market, inside Telegram.
+    </Tile>
+  </div>
+</section>

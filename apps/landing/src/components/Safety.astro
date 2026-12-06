@@ -1,0 +1,44 @@
+---
+// Why it is safe to let Perch act: the user approves, the card sets a floor, the keys stay in Turnkey.
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import KeyRound from "@lucide/astro/icons/key-round";
+import Scale from "@lucide/astro/icons/scale";
+
+import Icon from "./Icon.astro";
+
+const promises = [
+  {
+    icon: CircleCheck,
+    title: "Nothing runs without your tap",
+    text: "Cards are built by code from chain data. The AI can't place or sign anything.",
+  },
+  {
+    icon: Scale,
+    title: "A floor on every trade",
+    text: "Each card shows the least you'll get. If the pool can't pay it, nothing is sold.",
+  },
+  {
+    icon: KeyRound,
+    title: "Keys stay with Turnkey",
+    text: "Your wallet's key is held by Turnkey. Perch never sees it.",
+  },
+];
+---
+
+<section class="safety wrap" id="safety">
+  <h2>
+    <span class="quiet">You approve the order.</span>
+    <span>Perch watches the price.</span>
+  </h2>
+  <div class="safety-strip">
+    {promises.map(({ icon, title, text }) => (
+      <div>
+        <span class="icon">
+          <Icon icon={icon} />
+        </span>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
+    ))}
+  </div>
+</section>

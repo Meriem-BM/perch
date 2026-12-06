@@ -1,0 +1,22 @@
+---
+// The closing band: one more call to action, then the fine print.
+import FlaskConical from "@lucide/astro/icons/flask-conical";
+
+import Icon from "./Icon.astro";
+import TelegramButton from "./TelegramButton.astro";
+---
+
+<footer class="closing">
+  <div class="closing-glow" aria-hidden="true"></div>
+  <div class="wrap closing-inner">
+    <img class="closing-mark" src="/assets/perch-bird.svg" alt="" width="120" height="85" />
+    <h2>Set it once. Get on with your day.</h2>
+    <TelegramButton label="Try the Telegram demo" />
+    <div class="foot">
+      <p>
+        <Icon icon={FlaskConical} /> Sepolia testnet only, with test tokens. A hackathon project, not financial advice.
+      </p>
+      <p>Built on Uniswap v3, Turnkey and ENS.</p>
+    </div>
+  </div>
+</footer>
