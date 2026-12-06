@@ -4,6 +4,7 @@
 import type { Address } from "viem";
 
 import type { AgentServices } from "@perch/agent";
+import { alertDirection, MAX_ACTIVE_ALERTS, type PriceAlert } from "@perch/services/alerts";
 import { summarizeHistory } from "@perch/services/insights";
 import { type Order, type Plan, planHash } from "@perch/services/orders";
 import { APPROVAL_WINDOW_MINUTES } from "@perch/services/plans";
@@ -39,6 +40,7 @@ export type World = {
   services: AgentServices;
   orders: Map<bigint, Order>;
   swaps: Map<bigint, Swap>;
+  alerts: Map<bigint, PriceAlert>;
   /** Adds an order directly (for scenarios that start with one open). */
   addOrder(order: Partial<Order> & Pick<Order, "status" | "sellToken" | "tickLower" | "tickUpper">): Order;
 };
@@ -59,6 +61,7 @@ export function createWorld(
   const pool = options.pool === undefined ? EVAL_POOL : options.pool;
   const orders = new Map<bigint, Order>();
   const swaps = new Map<bigint, Swap>();
+  const alerts = new Map<bigint, PriceAlert>();
   let nextId = 1n;
   const active = (order: Order) => order.status === "approved" || order.status === "open" || order.status === "closing";
   const ofUser = (userId: bigint) => [...orders.values()].filter((order) => order.userId === userId);
@@ -155,6 +158,21 @@ export function createWorld(
         (options.poolSwaps ?? []).filter((swap) => swap.blockNumber >= fromBlock && swap.blockNumber <= toBlock),
       ),
     poolPriceAt: () => Promise.resolve(options.openingSqrtPrice ?? null),
+    createAlert: (userId, price) => {
+      const direction = pool ? alertDirection(price, pool) : null;
+      if (!direction) return Promise.resolve({ ok: false, reason: `LINK is at ${price} USDC right now.` });
+      if ([...alerts.values()].filter((alert) => alert.userId === userId).length >= MAX_ACTIVE_ALERTS) {
+        return Promise.resolve({
+          ok: false,
+          reason: `You already have ${MAX_ACTIVE_ALERTS} alerts. Cancel one first.`,
+        });
+      }
+      const alert = { id: nextId++, userId, price, direction, expiresAt: new Date(Date.now() + 7 * 86_400_000) };
+      alerts.set(alert.id, alert);
+      return Promise.resolve({ ok: true, alert });
+    },
+    activeAlerts: (userId) => Promise.resolve([...alerts.values()].filter((alert) => alert.userId === userId)),
+    cancelAlert: (userId, alertId) => Promise.resolve(alerts.get(alertId)?.userId === userId && alerts.delete(alertId)),
     referencePrice: () =>
       Promise.resolve(options.referencePrice === undefined ? EVAL_REFERENCE : options.referencePrice),
     history: (userId, limit) => {
@@ -167,5 +185,5 @@ export function createWorld(
       return Promise.resolve(summarizeHistory(newest(settledOrPast), newest(swaps.values())));
     },
   };
-  return { services, orders, swaps, addOrder };
+  return { services, orders, swaps, alerts, addOrder };
 }

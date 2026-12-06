@@ -1,10 +1,11 @@
 // While this worker holds the orders lease: heartbeat, resume interrupted placements, watch open
-// orders, run stop-losses, and hand new events to the agent for a follow-up.
+// orders, run stop-losses, fire price alerts, and hand new events to the agent for a follow-up.
 // Otherwise it stands by.
 
 import type { Job } from "@perch/common/jobs";
 import type { EnsConfig } from "@perch/config";
 import type { Check } from "@perch/ens";
+import { alertTick } from "@perch/services/alerts";
 import { takeFollowUps } from "@perch/services/follow-ups";
 import { watchTick } from "@perch/services/orders";
 import { stopTick } from "@perch/services/swaps";
@@ -33,6 +34,8 @@ export function watcherJob(deps: BotDeps, queue: UserQueue, intervalMs: number):
       if (summary.closed || summary.notified) deps.logger.info("watcher tick", summary);
       const stops = await stopTick(deps);
       if (stops.triggered || stops.expired) deps.logger.info("stop tick", stops);
+      const alerts = await alertTick(deps.db, deps.client);
+      if (alerts) deps.logger.info("alerts fired", { count: alerts });
       // Claimed here, answered in each user's queue: never in the middle of a message they sent.
       // Best effort: a crash before the reply loses only the follow-up, never the notice.
       for (const [userId, notes] of await takeFollowUps(deps.db)) {

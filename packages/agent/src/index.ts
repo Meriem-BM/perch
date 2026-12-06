@@ -18,6 +18,7 @@ export {
   type TurnOutcome,
 } from "./run-recorder.ts";
 export type { AgentServices } from "./services.ts";
+export { cancelPriceAlertTool, listPriceAlertsTool, setPriceAlertTool } from "./tools/alerts.ts";
 export { perchTools } from "./tools/all.ts";
 export { checkTargetTool } from "./tools/check-target.ts";
 export { getHistoryTool } from "./tools/history.ts";

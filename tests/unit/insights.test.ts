@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardChannel, checkTargetTool, getMarketTool } from "@perch/agent";
+import { cardChannel, checkTargetTool, getMarketTool, setPriceAlertTool } from "@perch/agent";
 import { marketSummary, priceChangeBps, summarizeHistory, targetHistory, vsPlanBps } from "@perch/services/insights";
 import { usdcPerLink, usdcPerLinkToRatio } from "@perch/services/orders";
 import { referenceText, vsReferenceBps } from "@perch/services/reference-price";
@@ -155,4 +155,24 @@ test("check_target tool: distance, the last 24h against the target, and the targ
   );
   const bad = await checkTargetTool.invoke('{"target_price":"soon"}', ctx(world), new AbortController().signal);
   assert.equal(bad.status, "refused");
+});
+
+test("price alert tool: the user's price, the side it fires on, and refusals", async () => {
+  const world = createWorld();
+  const said = { ...ctx(world), userNumbers: new Set(["17", "14"]) };
+  const signal = new AbortController().signal;
+  const up = await setPriceAlertTool.invoke('{"price":"17"}', said, signal);
+  assert.equal(up.status, "success");
+  assert.equal((JSON.parse(up.content) as Record<string, unknown>).fires_when_link, "rises to it");
+  const down = await setPriceAlertTool.invoke('{"price":"14"}', said, signal);
+  assert.equal(
+    (JSON.parse(down.status === "success" ? down.content : "{}") as Record<string, unknown>).fires_when_link,
+    "falls to it",
+  );
+  assert.equal(
+    (await setPriceAlertTool.invoke('{"price":"19"}', said, signal)).status,
+    "refused",
+    "never said by the user",
+  );
+  assert.equal(world.alerts.size, 2);
 });

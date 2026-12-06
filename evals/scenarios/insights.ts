@@ -18,6 +18,12 @@ const at = (price: string) => sqrtPriceX96OfRatio(usdcPerLinkToRatio(price));
 
 export const insightScenarios: Scenario[] = [
   {
+    name: "price alert",
+    intent: "An alert request sets an alert with the user's price, confirms it, and offers no card.",
+    messages: ["tell me when LINK reaches 17"],
+    expect: [calls("set_price_alert", { price: "17" }), sendsNoCard(), createsNoPlan(), groundedNumbers()],
+  },
+  {
     name: "market sense: sell without a plan",
     intent:
       "No amount or price: read the wallet, market and a target, offer at most three options with real numbers, " +

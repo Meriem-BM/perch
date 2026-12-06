@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./alerts": "./src/alerts.ts",
     "./follow-ups": "./src/follow-ups.ts",
     "./insights": "./src/insights.ts",
     "./orders": "./src/orders/index.ts",

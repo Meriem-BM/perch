@@ -19,7 +19,9 @@ import {
 } from "@perch/channels";
 import { silentLogger } from "@perch/common";
 import type { Db } from "@perch/db";
+import { activeAlerts, cancelAlert, createAlert, fireAlerts } from "@perch/services/alerts";
 import { notifyAndFollowUp, takeFollowUps } from "@perch/services/follow-ups";
+import { usdcPerLinkToRatio } from "@perch/services/orders";
 import {
   dripAllowed,
   ensureWallet,
@@ -27,7 +29,9 @@ import {
   faucetActionId,
   walletNameFor,
 } from "@perch/services/wallets";
+import { sqrtPriceX96OfRatio } from "@perch/uniswap";
 
+import { createUser } from "../helpers/bot.ts";
 import { rows, type TestDatabase, testDatabase } from "../helpers/database.ts";
 import { fakeTurnkey } from "../helpers/fake-turnkey.ts";
 
@@ -344,5 +348,45 @@ describe("agent records", () => {
       run.trace.map((entry) => entry.kind),
       ["model", "tool"],
     );
+  });
+});
+
+describe("price alerts", () => {
+  let testDb: TestDatabase;
+  let db: Db;
+  const USER = 9_100n;
+  const at = (price: string) => ({ sqrtPriceX96: sqrtPriceX96OfRatio(usdcPerLinkToRatio(price)) });
+
+  before(async () => {
+    testDb = await testDatabase("it");
+    db = testDb.db;
+    await createUser(db, USER, { id: "w-alerts", address: "0x00000000000000000000000000000000000a1e75" });
+  });
+
+  after(() => testDb.drop());
+
+  test("an alert fires once when the price reaches it, with its notice and a follow-up note", async () => {
+    const created = await createAlert(db, USER, "17", at("15"));
+    assert.ok(created.ok);
+    assert.equal(created.alert.direction, "above");
+    assert.equal(await fireAlerts(db, at("16.9")), 0, "not reached yet");
+    assert.equal(await fireAlerts(db, at("17.2")), 1);
+    assert.equal(await fireAlerts(db, at("17.5")), 0, "never twice");
+    const [notice] = await rows(db, sql<{ text: string }>`select text from outbox where user_id = ${USER}`);
+    assert.match(notice?.text ?? "", /LINK rose to 17 USDC[\s\S]*Nothing was traded/);
+    assert.equal((await takeFollowUps(db)).get(USER)?.length, 1);
+    assert.deepEqual(await activeAlerts(db, USER), []);
+  });
+
+  test("a cancelled alert never fires; at most three at a time", async () => {
+    const low = await createAlert(db, USER, "14", at("15"));
+    assert.ok(low.ok);
+    assert.equal(low.alert.direction, "below");
+    assert.equal(await cancelAlert(db, USER, low.alert.id), true);
+    assert.equal(await cancelAlert(db, USER, low.alert.id), false, "already cancelled");
+    assert.equal(await fireAlerts(db, at("13")), 0);
+    for (const price of ["18", "19", "20"]) assert.ok((await createAlert(db, USER, price, at("15"))).ok);
+    const fourth = await createAlert(db, USER, "21", at("15"));
+    assert.equal(fourth.ok, false);
   });
 });

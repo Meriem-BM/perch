@@ -1,6 +1,7 @@
 import type { PublicClient } from "viem";
 
 import type { Db } from "@perch/db";
+import { activeAlerts, cancelAlert, createAlert } from "@perch/services/alerts";
 import { historyOf } from "@perch/services/insights";
 import { currentOrder, getOrder, hasActiveOrder, insertProposal, planHash } from "@perch/services/orders";
 import { readReferencePrice } from "@perch/services/reference-price";
@@ -39,6 +40,12 @@ export function liveAgentServices(db: Db, client: PublicClient): AgentServices {
     poolSwaps: (pool, fromBlock, toBlock) => readPoolSwaps(client, pool, fromBlock, toBlock),
     poolPriceAt: (pool, blockNumber) => readPoolPriceAt(client, pool, blockNumber),
     referencePrice: () => readReferencePrice(client),
+    createAlert: async (userId, price) => {
+      const pool = await readTestPool(client);
+      return pool ? createAlert(db, userId, price, pool) : { ok: false, reason: "The test pool can't be read." };
+    },
+    activeAlerts: (userId) => activeAlerts(db, userId),
+    cancelAlert: (userId, alertId) => cancelAlert(db, userId, alertId),
     history: (userId, limit) => historyOf(db, userId, limit),
   };
 }

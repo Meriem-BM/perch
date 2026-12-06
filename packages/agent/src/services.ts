@@ -3,6 +3,7 @@
 
 import type { Address } from "viem";
 
+import type { AlertResult, PriceAlert } from "@perch/services/alerts";
 import type { History } from "@perch/services/insights";
 import type { Order, Plan, SellToken } from "@perch/services/orders";
 import type { ReferencePrice } from "@perch/services/reference-price";
@@ -35,6 +36,11 @@ export interface AgentServices {
   poolSwaps(pool: Address, fromBlock: bigint, toBlock: bigint): Promise<PoolSwap[]>;
   /** The pool's sqrtPrice at an earlier block; null when that block's state can't be read. */
   poolPriceAt(pool: Address, blockNumber: bigint): Promise<bigint | null>;
+  /** Sets a price alert (trades nothing); refused when it is the price now or the user has too many. */
+  createAlert(userId: bigint, price: string): Promise<AlertResult>;
+  activeAlerts(userId: bigint): Promise<PriceAlert[]>;
+  /** False when the user has no such active alert. */
+  cancelAlert(userId: bigint, alertId: bigint): Promise<boolean>;
   /** LINK's price outside the test pool (Chainlink LINK/USD), or null when it can't be read. */
   referencePrice(): Promise<ReferencePrice | null>;
   /** The user's recent orders and swaps, with how they turned out. */

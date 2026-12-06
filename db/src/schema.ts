@@ -25,6 +25,7 @@ export interface Database {
   order_events: OrderEventsTable;
   swaps: SwapsTable;
   follow_ups: FollowUpsTable;
+  price_alerts: PriceAlertsTable;
   workers: WorkersTable;
   leases: LeasesTable;
   agent_runs: AgentRunsTable;
@@ -164,6 +165,17 @@ export interface FollowUpsTable {
   note: string;
   created_at: Timestamp;
   handled_at: Date | null;
+}
+
+export interface PriceAlertsTable {
+  id: Generated<bigint>;
+  user_id: bigint;
+  price: string;
+  direction: "above" | "below";
+  created_at: Timestamp;
+  expires_at: Date;
+  fired_at: Date | null;
+  cancelled_at: Date | null;
 }
 
 export interface WorkersTable {
