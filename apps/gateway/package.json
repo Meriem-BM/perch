@@ -1,0 +1,17 @@
+{
+  "name": "@perch/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@perch/chain": "workspace:*",
+    "@perch/channel-telegram": "workspace:*",
+    "@perch/channels": "workspace:*",
+    "@perch/common": "workspace:*",
+    "@perch/config": "workspace:*",
+    "@perch/db": "workspace:*",
+    "@perch/ens": "workspace:*",
+    "@perch/services": "workspace:*",
+    "viem": "^2.58.8"
+  }
+}
