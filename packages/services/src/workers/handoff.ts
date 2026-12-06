@@ -12,7 +12,7 @@
 // and signs nothing new once it is complete. A write that passed simulation but reverted on chain
 // (gas estimated on a node that had not yet seen the previous step) is retried under a new action ID.
 
-import { type Address, encodeFunctionData, isAddressEqual, type PublicClient } from "viem";
+import { type Address, encodeFunctionData, isAddressEqual, keccak256, type PublicClient, stringToBytes } from "viem";
 
 import { sendOnce, type TxResult } from "@perch/chain";
 import { type Logger, sleep } from "@perch/common";
@@ -98,7 +98,9 @@ export async function handoff(
   }
   if ((await resolveEndpoint(client, ens.name)) !== to.url) {
     const signer = await deps.wallets.account(to.address);
-    const result = await handoffStep(logger, actionId(`publish:${to.name}`), (id) =>
+    // The URL is part of the ID: a worker that moves hosts publishes again within the same epoch.
+    const urlId = keccak256(stringToBytes(to.url)).slice(2, 10);
+    const result = await handoffStep(logger, actionId(`publish:${to.name}:${urlId}`), (id) =>
       publishEndpoint(deps, signer, ens, to.url, id),
     );
     logger.info("endpoint published", { url: to.url, signer: to.name, status: result.status, hash: result.hash });
