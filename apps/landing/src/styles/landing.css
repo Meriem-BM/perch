@@ -1,12 +1,9 @@
-/* The landing page stylesheet, one file per section. Order matters: later files may override. */
+/* The landing page stylesheet: tokens and shared pieces, the page frame, then the card sections. */
 @import "./base.css";
-@import "./nav.css";
-@import "./buttons.css";
-@import "./hero.css";
+@import "./page.css";
 @import "./scenes.css";
 @import "./story.css";
 @import "./handoff.css";
 @import "./more.css";
 @import "./safety.css";
-@import "./closing.css";
 @import "./responsive.css";

@@ -3,10 +3,8 @@
 .tile,
 .beat {
   padding: 8px 8px 20px;
-  border: 1px solid var(--line);
   border-radius: 26px;
   background: var(--card);
-  box-shadow: var(--shadow);
 }
 
 .tile .scene {
@@ -63,7 +61,7 @@
 }
 
 .scene-chat {
-  background: linear-gradient(160deg, #221a33, #2a1a2c);
+  background: var(--soft);
 }
 
 .toast {
@@ -73,7 +71,6 @@
   padding: 10px 12px;
   border-radius: 16px;
   background: var(--raised);
-  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 60%);
   color: var(--ink);
   text-align: left;
 }
@@ -97,7 +94,7 @@
 
 .scene-range {
   gap: 14px;
-  background: linear-gradient(160deg, #15261c, #202022);
+  background: var(--soft);
 }
 
 .pair {

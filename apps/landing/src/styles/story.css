@@ -23,9 +23,7 @@
 .beat .scene {
   height: 150px;
   padding: 12px;
-  background:
-    radial-gradient(80% 90% at 50% 100%, rgb(252 114 255 / 14%), transparent 70%),
-    radial-gradient(70% 80% at 0% 0%, rgb(123 97 255 / 10%), transparent 70%), var(--soft);
+  background: var(--soft);
 }
 
 .beat h3 {
@@ -65,7 +63,6 @@
   padding: 10px;
   border-radius: 14px;
   background: var(--raised);
-  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 60%);
   font-size: 12.5px;
 }
 

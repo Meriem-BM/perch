@@ -4,17 +4,12 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 48px;
-  border: 1px solid var(--line);
   border-radius: 26px;
   background: var(--card);
 }
 
 .safety-strip > div {
   padding: 28px 24px 30px;
-}
-
-.safety-strip > div + div {
-  border-left: 1px solid var(--line);
 }
 
 .safety-strip p {

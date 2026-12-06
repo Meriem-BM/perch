@@ -41,11 +41,8 @@
   align-content: start;
   gap: 10px;
   padding: 28px;
-  border: 1px solid var(--line);
   border-radius: 26px;
-  background:
-    radial-gradient(70% 60% at 100% 0%, rgb(91 133 255 / 16%), transparent 70%),
-    radial-gradient(60% 60% at 0% 100%, rgb(252 114 255 / 10%), transparent 70%), var(--card);
+  background: var(--card);
 }
 
 .ens-head {
@@ -128,7 +125,6 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--line);
   border-radius: 26px;
   background: var(--card);
   list-style: none;
@@ -142,7 +138,6 @@
 }
 
 .handoff-steps li + li {
-  border-top: 1px solid var(--line);
 }
 
 .handoff-steps li::before {
@@ -172,4 +167,11 @@
   margin-top: 20px;
   color: var(--quiet);
   font-size: 14px;
+}
+
+.honest a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 3px;
 }

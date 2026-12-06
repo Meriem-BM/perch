@@ -1,0 +1,21 @@
+---
+import { GITHUB_URL } from "../site.ts";
+
+const links = [
+  { href: "#how", label: "How it works" },
+  { href: "#handoff", label: "ENS handoff" },
+  { href: GITHUB_URL, label: "GitHub" },
+];
+---
+
+<header class="header wrap">
+  <a class="brand" href="./">
+    <img src="/assets/perch-bird.svg" alt="" width="30" height="21" />
+    Perch
+  </a>
+  <nav aria-label="Sections">
+    {links.map(({ href, label }) => (
+      <a href={href}>{label}</a>
+    ))}
+  </nav>
+</header>
