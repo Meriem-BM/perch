@@ -1,11 +1,14 @@
 ---
-import { ENS_URL, GITHUB_URL } from "../site.ts";
+import { ENS_URL, GITHUB_URL, TELEGRAM_WEB_URL } from "../site.ts";
 import TelegramButton from "./TelegramButton.astro";
 ---
 
 <section class="closing wrap">
   <h2>Set it once. Get on with your day.</h2>
   <TelegramButton label="Open in Telegram" />
+  <p class="fine">
+    No app? <a href={TELEGRAM_WEB_URL}>Open in Telegram Web</a>.
+  </p>
 </section>
 <footer class="footer wrap">
   <p>Sepolia testnet only, with test tokens. A hackathon project, not financial advice.</p>

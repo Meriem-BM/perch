@@ -66,6 +66,17 @@
   font-size: 13px;
 }
 
+.fine a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 3px;
+}
+
+.fine a:hover {
+  color: var(--ink);
+}
+
 /* Product shot */
 .product {
   border-radius: 18px;

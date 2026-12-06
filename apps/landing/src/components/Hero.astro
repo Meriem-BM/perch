@@ -1,4 +1,5 @@
 ---
+import { TELEGRAM_WEB_URL } from "../site.ts";
 import TelegramButton from "./TelegramButton.astro";
 ---
 
@@ -18,5 +19,7 @@ import TelegramButton from "./TelegramButton.astro";
       How it works
     </a>
   </div>
-  <p class="fine">Live on the Sepolia testnet, with free test tokens.</p>
+  <p class="fine">
+    Live on the Sepolia testnet, with free test tokens. No app? <a href={TELEGRAM_WEB_URL}>Open in Telegram Web</a>.
+  </p>
 </section>
