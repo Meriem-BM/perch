@@ -1,7 +1,5 @@
 # Perch
 
-![Perch: set your trade, stop watching the chart](apps/landing/public/assets/perch-welcome.png)
-
 Chat agent for a Uniswap v3 pool on Sepolia: swaps, limit orders made from range orders, stop-losses and LP positions. People reach it through chat channels: Telegram today, built so email or WhatsApp can be added as adapters. Spec: [docs/SPEC.md](docs/SPEC.md).
 
 **Market sense:** a venue's price is only meaningful next to a reference. Perch compares the pool with Chainlink's LINK/USD feed (read on chain) and spots mispricing: today the Sepolia pool trades LINK at about twice Chainlink's price, so Perch says selling here is a great deal and warns before you overpay to buy. It also checks a target against the last 24 hours (reached or not, how many times it was crossed), finds the largest trade the thin pool takes within a price-impact limit (by binary search over Uniswap's quoter), and values your LINK both ways. Asked "what's the smart move?", it lays out swap now, a limit order or an LP range with real numbers and recommends one. Every swap and order card comes with one line, written by code, on how its price compares with Chainlink.
@@ -10,7 +8,37 @@ Chat agent for a Uniswap v3 pool on Sepolia: swaps, limit orders made from range
 
 Code computes every number; the model only explains, and every number it says is checked against tool results.
 
-**Status:** live on Sepolia: the test pool, perch.eth with its own resolver, and the bot [@perchai](https://t.me/perchai). The ENS handoff between workers is built and tested on a Sepolia fork against the real ENSv2 contracts. Perch never stores private keys.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/smart-move.jpg" alt="Asked for the smart move, Perch compares the pool with Chainlink and recommends selling now"></td>
+    <td width="50%"><img src="docs/images/price-alert.jpg" alt="A price alert fires on the lock screen, followed by Perch's explanation"></td>
+  </tr>
+  <tr>
+    <td>"What's the smart move?" Perch reads Chainlink's LINK/USD on chain: the pool pays 114% more, so selling now wins.</td>
+    <td>A price alert fires when LINK reaches 16.4, then the agent follows up against Chainlink.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/order-filling.jpg" alt="A limit order starts filling at 07:33 after an outside trader bought LINK"></td>
+    <td><img src="docs/images/ens-handoff.jpg" alt="perch.eth's agent-endpoint record names the backup worker after the handoff"></td>
+  </tr>
+  <tr>
+    <td>An outside trade moved the pool price into the order's range. The limit order filled 20%, and Perch sent a notice with the fill and the current price.</td>
+    <td>After the primary was stopped, perch.eth's <code>agent-endpoint[a2a]</code> record names the backup.</td>
+  </tr>
+</table>
+
+**Status:** live on Sepolia: the test pool, perch.eth with its own resolver, and the bot [@perchai](https://t.me/perchai). Perch never stores private keys.
+
+**Failover, live on Sepolia (Dec 6):** the primary worker was stopped with Ctrl+C. After 73 seconds of silence the backup took the lease and moved perch.eth to itself, and when asked in the same chat, closed the open order back to the user's wallet. The first automatic run revoked the primary but its grant ran out of gas: the gas was estimated on an RPC node that had not seen the revoke yet. It finished after a fix that retries such steps under a new action ID (now in `handoff.ts` and the sender).
+
+| Step                                               | Transaction                                                                                                                                                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Revoke the primary's endpoint right                | [0x1a72…db0c](https://sepolia.etherscan.io/tx/0x1a7288494d5214bd7f58300944d30389b5fd98e3cd0ad85d646a9904bb24db0c)                                                                                                                    |
+| Grant the backup (reverted, out of gas)            | [0x9d66…8d05](https://sepolia.etherscan.io/tx/0x9d6632480c46de6270160e6dfdb070f0e3c1a73858666d2e1529b875244b8d05)                                                                                                                    |
+| Grant the backup (retry)                           | [0x862b…e24f](https://sepolia.etherscan.io/tx/0x862b6a03370d9984b5525454f677704b21500bb949c73a8b14f6cabd695de24f)                                                                                                                    |
+| Backup publishes its URL in perch.eth              | [0x84cb…206f](https://sepolia.etherscan.io/tx/0x84cb3e3fdb408bb52badc6b7775201120a3113fed50a9ae9701e82f63cf9206f)                                                                                                                    |
+| Order #1's close permission moves to the backup    | [0xa72b…bd06](https://sepolia.etherscan.io/tx/0xa72bbfed52c2a84261367b8298961e4f8077a32e1df599d1837516769ec9bd06)                                                                                                                    |
+| Backup closes order #1 (remove liquidity, collect) | [0xb410…2912](https://sepolia.etherscan.io/tx/0xb4106c93a36ca9e50c0305a79909684254f99929ea1fdda20d30452847a32912), [0x7b13…1881](https://sepolia.etherscan.io/tx/0x7b1309d3df160dbe619ed3f19aedd88434f87e5ebaf2dfc5784ae60e0c6b1881) |
 
 ## Setup
 
@@ -52,23 +80,26 @@ Code layout and dependency rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## The agent
 
-The model (OpenAI by default, any OpenAI-compatible endpoint via `MODEL_BASE_URL`) only proposes: it passes the user's own words to tools, code computes every number, and only a button tap places an order. Persona: `packages/agent/src/prompt/persona.md`.
+The model only proposes. It passes your own words to tools, code computes every number, and only an Approve tap places an order. Any OpenAI-compatible model works (`MODEL_ID`, `MODEL_BASE_URL`). Persona: `packages/agent/src/prompt/persona.md`.
 
-- **Mini app** (`apps/miniapp`): a read-only Telegram dashboard with the open position on a price chart, the wallet and history, and the market. Approvals stay in chat.
-- **Landing page** (`apps/landing`): an Astro site built to static HTML with no JavaScript (`pnpm landing:build`, or `pnpm landing:dev` while editing), served by the worker at `/`. `apps/landing/public/assets/perch-avatar.png` is the bot's profile image (BotFather `/setuserpic`) and `perch-welcome.png` its 640×360 welcome picture (BotFather's description picture, also the landing page's link preview).
-- **LP positions** (a second order strategy, `liquidity`): provide both tokens across a range around the price, earn the pool fee, get told when the price leaves or re-enters the range, see fees earned so far, close any time.
-- **Market and history** (`packages/services/src/insights.ts`): the agent reads the pool's recent trades and depth, and the user's past results (fees, average price, against the price when planned).
-- **Follow-ups** (`packages/agent/src/turn/follow-up.ts`): when an order fills, reverses or closes, or a stop-loss runs, the agent follows the notice with what it means for you and a next step, using read-only tools.
-- **Swaps and stop-losses** (`packages/services/src/swaps`): market swaps priced by Uniswap's QuoterV2, and stop-losses the user approves once and Perch runs by itself when the price reaches the trigger, never below the minimum on the card.
-- **Bounded loop** (`packages/core/src/runtime`): turns, tool calls and a wall-clock deadline; it never throws, it stops with a reason and a trace.
-- **Cost cascade** (`packages/core/src/model/router.ts`): with `MODEL_FAST_ID` set, a cheaper model takes each turn first and the strong model (`MODEL_ID`) continues the same transcript only on an objective failure (error, exhausted budget, no reply, unbacked numbers). Safety never depends on the model: tools refuse numbers the user didn't say, and only a button tap places an order. `pnpm eval` reports tokens per model and how often turns escalated; `pnpm agent:runs` does the same for real traffic, with prompt-cache hits.
-- **Processors** (`packages/agent/src/processors`): input checks before the model (length, pasted keys or seed phrases are refused and never stored) and output checks before sending (grounding with one repair, no unknown key-shaped values).
-- **Resilient model calls** (`packages/core/src/model`): retries with backoff and jitter on rate limits, 5xx and network errors (honouring `Retry-After`), then an optional fallback model (`MODEL_FALLBACK_ID`).
-- **Grounding and self-repair** (`packages/agent/src/turn`): every number in a reply must come from a tool result or the user. If one does not, the model gets one short repair run; if it is still unbacked, a fixed reply is sent instead.
-- **Telemetry** (`agent_runs` table): one row per turn with model, prompt version, outcome, tool calls, tokens, latency and the trace. No message text.
-- **Evals** (`evals/`): scenarios run through the real turn (prompt, tools, grounding, repair) against an in-memory Perch: orders, missing details, refusals, grounding, scope and prompt injection. `pnpm eval --only price --repeat 3`; reports go to `.state/evals/`.
+**It can't make numbers up**
 
-Perch never holds a private key. User and faucet wallets live in Turnkey; Postgres stores only Turnkey wallet IDs and addresses, plus signed transaction bytes (public) so a crash can be reconciled from chain state.
+- Every number in a reply must come from a tool result or your message. If one doesn't, the model gets one repair try; then a fixed reply is sent instead.
+- Tools refuse amounts and prices you didn't say. Pasted keys or seed phrases are refused and never stored.
+- Each turn has limits on model calls, tool calls and time, and stops with a reason instead of failing.
+
+**It stays cheap and up**
+
+- A fast model answers first (`MODEL_FAST_ID`); the strong one (`MODEL_ID`) takes over only when the fast one fails. Rate limits and outages are retried, with an optional fallback model.
+- One `agent_runs` row per turn: model, tokens, latency and trace, never message text. `pnpm agent:runs` summarizes it.
+
+**It's tested like code**
+
+- `pnpm eval` runs scenarios through the real turn against an in-memory Perch: orders, refusals, grounding, sizing, alerts and prompt injection. Reports go to `.state/evals/`.
+
+Also here: a read-only dashboard inside Telegram (`apps/miniapp`), the landing page (`apps/landing`, with the bot's avatar and welcome picture for BotFather in `public/assets`), and follow-ups after every notice (`packages/agent/src/turn/follow-up.ts`).
+
+Perch never holds a private key. Wallets live in Turnkey; Postgres keeps only wallet IDs, addresses and signed transaction bytes, so a crash can be reconciled from chain state.
 
 ## Test pool
 
