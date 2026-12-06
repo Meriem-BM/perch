@@ -3,7 +3,7 @@
 
 import { type Account, type Address, encodeFunctionData, parseEventLogs } from "viem";
 
-import { hasRecordedTx, sendOnce } from "@perch/chain";
+import { hasRecordedTx, retryRevert, sendOnce } from "@perch/chain";
 import { deadlineIn, TX_DEADLINE_SECONDS, TxUncertainError } from "@perch/common";
 import { erc20Abi, positionManagerAbi } from "@perch/contracts";
 import { positionOwner, readTestPool, TEST_POOL, TOKENS, UNISWAP } from "@perch/uniswap";
@@ -68,7 +68,7 @@ export async function placeOrder(deps: OrderDeps, order: Order): Promise<PlaceRe
     if (!increase)
       return await fail(deps, order, "Mint succeeded but no position event was found. Needs a manual look.");
     const { tokenId } = increase.args;
-    const nftOwner = await positionOwner(deps.client, tokenId);
+    const nftOwner = await retryRevert(() => positionOwner(deps.client, tokenId));
     if (nftOwner.toLowerCase() !== owner.toLowerCase()) {
       return await fail(deps, order, `Position #${tokenId} is not owned by your wallet. Needs a manual look.`);
     }

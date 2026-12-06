@@ -3,6 +3,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { ContractFunctionRevertedError } from "viem";
+
+import { retryRevert } from "@perch/chain";
 import { ConfigError, silentLogger } from "@perch/common";
 import { chainConfig, channelsConfig, miniappConfig, turnkeyConfig } from "@perch/config";
 import { rangePrices, usdcPerLinkToRatio } from "@perch/services/orders";
@@ -41,6 +44,21 @@ describe("handoff steps", () => {
     const stuck = await handoffStep(silentLogger, "a", () => (sends++, Promise.resolve(mined("reverted"))));
     assert.equal(stuck.status, "reverted");
     assert.equal(sends, 1 + HANDOFF_STEP_RETRIES);
+  });
+});
+
+describe("RPC lag", () => {
+  const revert = () => new ContractFunctionRevertedError({ abi: [], functionName: "ownerOf" });
+
+  test("a revert is tried again (the node may lag); other errors and persistent reverts are thrown", async () => {
+    let calls = 0;
+    assert.equal(await retryRevert(() => (++calls < 3 ? Promise.reject(revert()) : Promise.resolve("ok")), 2, 0), "ok");
+    calls = 0;
+    await assert.rejects(retryRevert(() => (calls++, Promise.reject(revert())), 2, 0));
+    assert.equal(calls, 3);
+    calls = 0;
+    await assert.rejects(retryRevert(() => (calls++, Promise.reject(new Error("network"))), 2, 0));
+    assert.equal(calls, 1, "not a revert: no retry");
   });
 });
 

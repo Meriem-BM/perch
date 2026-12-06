@@ -21,6 +21,7 @@ import { errorMessage, type Logger, silentLogger, TxUncertainError } from "@perc
 import type { Db } from "@perch/db";
 
 import { GAS_HEADROOM, RECEIPT_TIMEOUT_MS } from "./constants.ts";
+import { retryRevert } from "./lag.ts";
 
 export type TxRequest = { to: Address; data?: Hex; value?: bigint };
 export type TxResult = { hash: Hash; status: "success" | "reverted"; blockNumber: bigint };
@@ -54,8 +55,9 @@ export function sendOnce(deps: SenderDeps, actionId: string, account: Account, r
       ...(request.data ? { data: request.data } : {}),
       ...(request.value ? { value: request.value } : {}),
     };
-    // estimateGas fails on a call that would revert, so it doubles as the simulation.
-    const estimate = await deps.client.estimateGas(call);
+    // estimateGas fails on a call that would revert, so it doubles as the simulation. Nothing is
+    // signed yet, so a revert is safe to try again (the node may not have the previous block).
+    const estimate = await retryRevert(() => deps.client.estimateGas(call));
     const gas = (estimate * GAS_HEADROOM.numerator) / GAS_HEADROOM.denominator;
     const prepared = await deps.client.prepareTransactionRequest({ ...call, chain: deps.client.chain, gas });
     const raw = await account.signTransaction(prepared as Parameters<NonNullable<Account["signTransaction"]>>[0]);
