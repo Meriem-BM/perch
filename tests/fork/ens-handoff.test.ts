@@ -2,7 +2,8 @@
 // owner setup (impersonating perch.eth's real owner), the primary worker made current, an order
 // placed with primary as operator, handoff to backup, then: ENS resolves backup, primary's endpoint
 // write and close are refused on chain, primary's process is fenced off, and backup closes the
-// order to the user's wallet.
+// order to the user's wallet. Then automatic failover: primary goes silent and stops answering,
+// and backup takes over by itself, with an open order.
 // Stand-ins: anvil's public test keys instead of Turnkey wallets. Run via pnpm test:fork.
 
 import assert from "node:assert/strict";
@@ -39,7 +40,7 @@ import {
   usdcPerLinkToRatio,
   watchTick,
 } from "@perch/services/orders";
-import { handoff, registerWorker, type Worker } from "@perch/services/workers";
+import { currentLease, failoverTick, handoff, registerWorker, type Worker } from "@perch/services/workers";
 import { readTestPool, sqrtPriceX96OfRatio, TEST_POOL, TOKENS, UNISWAP } from "@perch/uniswap";
 
 import { impersonate, setEthBalance, setTokenBalance } from "../helpers/anvil.ts";
@@ -258,4 +259,52 @@ test("handing back to primary and re-running a handoff are idempotent", async ()
     "nothing new signed",
   );
   assert.equal(await client.getEnsText({ name: NAME, key: ENDPOINT_KEY }), primary.url);
+});
+
+const silence = (worker: Worker) =>
+  rows(db, sql`update leases set heartbeat_at = now() - interval '5 minutes' where holder = ${worker.name}`);
+
+test("failover: backup leaves a live primary alone, and a silent one that still answers /health", async () => {
+  const ens = { name: NAME, resolver };
+  const probed: string[] = [];
+  const answering = (url: string) => {
+    probed.push(url);
+    return Promise.resolve(true);
+  };
+  const deps = { ...ensDeps(), logger: silentLogger, isAnswering: answering };
+  assert.deepEqual(await failoverTick(deps, ens, ADMIN.address, backup), { action: "none", why: "holder alive" });
+  await silence(primary);
+  assert.deepEqual(await failoverTick(deps, ens, ADMIN.address, backup), { action: "none", why: "holder answering" });
+  assert.deepEqual(probed, [primary.url]);
+  assert.equal((await currentLease(db))?.holder, "primary");
+});
+
+test("failover: primary silent and not answering; backup takes over by itself and closes its order", async () => {
+  const pool = await readTestPool(client);
+  assert.ok(pool);
+  const plan = planOrder({ sellToken: "LINK", amount: "0.25", targetPrice: "16", hours: 24 }, pool);
+  const p = await insertProposal(db, USER, plan, planHash(plan, USER));
+  const claim = await claimApproval(db, USER, p.id, p.planHash.slice(0, 16));
+  assert.ok(claim.ok);
+  assert.equal((await placeOrder(execAs(primary), claim.order)).status, "open");
+
+  await silence(primary);
+  const deps = { ...ensDeps(), isAnswering: () => Promise.resolve(false) };
+  const outcome = await failoverTick(deps, { name: NAME, resolver }, ADMIN.address, backup);
+  assert.ok(outcome.action === "took_over", outcome.action);
+  assert.deepEqual(
+    outcome.checks.filter((c) => !c.ok),
+    [],
+    logger.lines.join("\n"),
+  );
+  assert.equal(await resolveEndpoint(client, NAME), backup.url);
+  assert.equal((await currentLease(db))?.holder, "backup");
+  assert.deepEqual(await failoverTick(deps, { name: NAME, resolver }, ADMIN.address, backup), {
+    action: "none",
+    why: "current",
+  });
+
+  // primary is fenced off; backup, now the position's operator, closes it to the user's wallet.
+  assert.equal(await closeOrder(execAs(primary), p.id, "user"), "skipped");
+  assert.equal(await closeOrder(execAs(backup), p.id, "user"), "closed");
 });

@@ -14,12 +14,20 @@ export type WorkerConfig = {
   port: number;
   gatewaySecret: string;
   watchIntervalMs: number;
+  /** Take over automatically when the current worker is gone (needs ENS_RESOLVER and ENS_ADMIN_ADDRESS). */
+  failover: boolean;
 };
 
 export function gatewaySecret(env: Env): string {
   const secret = required(env, "GATEWAY_SECRET");
   if (secret.length < 32) throw new ConfigError("GATEWAY_SECRET must be at least 32 characters");
   return secret;
+}
+
+function flag(env: Env, key: string): boolean {
+  const value = optional(env, key, "false");
+  if (value !== "true" && value !== "false") throw new ConfigError(`${key} must be true or false`);
+  return value === "true";
 }
 
 export function workerConfig(env: Env = process.env): WorkerConfig {
@@ -36,5 +44,6 @@ export function workerConfig(env: Env = process.env): WorkerConfig {
     port: integer("PORT", optional(env, "PORT", "8080"), 1, 65535),
     gatewaySecret: gatewaySecret(env),
     watchIntervalMs: integer("WATCH_INTERVAL_MS", optional(env, "WATCH_INTERVAL_MS", "12000"), 2000, 3_600_000),
+    failover: flag(env, "FAILOVER"),
   };
 }

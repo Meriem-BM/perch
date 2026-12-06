@@ -8,6 +8,7 @@ import { createLogger } from "@perch/common";
 import { loadConfig, onShutdown } from "@perch/common/bootstrap";
 import { startJobs } from "@perch/common/jobs";
 import {
+  ensConfig,
   ensName,
   faucetConfig,
   marketConfig,
@@ -21,25 +22,33 @@ import { connect } from "@perch/db";
 import { registerWorker } from "@perch/services/workers";
 import { turnkeyWallets } from "@perch/turnkey";
 
-import { watcherJob } from "./background.ts";
+import { failoverJob, watcherJob } from "./background.ts";
 import type { BotDeps } from "./bot/index.ts";
 import { cooldown } from "./limits.ts";
 import { workerServer } from "./server.ts";
 import { userQueue } from "./user-queue.ts";
 
+/** How often a FAILOVER=true worker checks on the current one. */
+const FAILOVER_CHECK_MS = 15_000;
+
 /** One user's /testprice moves are at least this far apart. */
 const TEST_PRICE_COOLDOWN_MS = 2 * 60_000;
 
-const config = loadConfig(() => ({
-  worker: workerConfig(),
-  miniapp: miniappConfig(),
-  turnkey: turnkeyConfig(),
-  model: modelConfig(),
-  market: marketConfig(),
-  faucet: faucetConfig(),
-  operator: operatorAddress(),
-  ensName: ensName(),
-}));
+const config = loadConfig(() => {
+  const worker = workerConfig();
+  return {
+    worker,
+    miniapp: miniappConfig(),
+    turnkey: turnkeyConfig(),
+    model: modelConfig(),
+    market: marketConfig(),
+    faucet: faucetConfig(),
+    operator: operatorAddress(),
+    ensName: ensName(),
+    // Failover signs the same handoff an operator would, so it needs perch.eth's resolver and admin.
+    ens: worker.failover ? ensConfig() : null,
+  };
+});
 const logger = createLogger("worker", { worker: config.worker.name });
 
 const db = connect();
@@ -85,7 +94,14 @@ const queue = userQueue(logger);
 const server = workerServer(deps, config.worker, queue, config.miniapp);
 await server.listen({ port: config.worker.port, host: "0.0.0.0" });
 logger.info("listening", { port: config.worker.port, url: worker.url, signer: worker.address });
-const jobs = startJobs([watcherJob(deps, queue, config.worker.watchIntervalMs)], logger);
+const jobs = startJobs(
+  [
+    watcherJob(deps, queue, config.worker.watchIntervalMs),
+    ...(config.ens ? [failoverJob(deps, config.ens, FAILOVER_CHECK_MS)] : []),
+  ],
+  logger,
+);
+if (config.ens) logger.info("failover on: takes over if the current worker goes silent");
 
 onShutdown(logger, async () => {
   await server.close();
