@@ -8,13 +8,16 @@ Built for ETHGlobal Agentic Markets (From Scratch track), Dec 3 to Dec 6, 2026. 
 
 ## 1. What a user can do
 
-| Ask                                                 | What Perch does                                                                                                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| "swap 0.1 LINK for USDC"                            | Prices it with Uniswap's QuoterV2 and swaps once you approve, never for less than the minimum on the card (quote minus 1%).                      |
-| "sell 0.25 LINK if it reaches 16"                   | A limit order made from a one-sided range position just past the price. Perch watches it and closes it to your wallet once the range is crossed. |
-| "sell 0.1 LINK if it drops to 14.5"                 | A stop-loss. Once armed, Perch sells from your wallet when the price reaches the trigger, never below the card's minimum (trigger minus 3%).     |
-| "provide liquidity with 0.3 LINK between 14 and 16" | An LP position across a range around the price. Perch reports fees earned and tells you when the price leaves and re-enters the range.           |
-| "how did the market move today?", "how did I do?"   | Reads the pool's trades, depth and your history. Read only.                                                                                      |
+| Ask                                                 | What Perch does                                                                                                                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "swap 0.1 LINK for USDC"                            | Prices it with Uniswap's QuoterV2 and swaps once you approve, never for less than the minimum on the card (quote minus 1%).                                                                                         |
+| "sell 0.25 LINK if it reaches 16"                   | A limit order made from a one-sided range position just past the price. Perch watches it and closes it to your wallet once the range is crossed.                                                                    |
+| "sell 0.1 LINK if it drops to 14.5"                 | A stop-loss. Once armed, Perch sells from your wallet when the price reaches the trigger, never below the card's minimum (trigger minus 3%).                                                                        |
+| "provide liquidity with 0.3 LINK between 14 and 16" | An LP position across a range around the price. Perch reports fees earned and tells you when the price leaves and re-enters the range.                                                                              |
+| "how did the market move today?", "how did I do?"   | Reads the pool's trades, depth and your history. Read only.                                                                                                                                                         |
+| "I want to sell my LINK, what's the smart move?"    | Compares the pool with Chainlink's LINK/USD, checks a target against the last 24 hours, and offers swap now, a limit order or an LP range with real numbers and one recommendation. Plans nothing until you choose. |
+| "is 17 realistic?", "how much can I sell?"          | Whether 17 was reached in the last 24 hours and how often it was crossed; the largest trade within 1% price impact, from the quoter. Read only.                                                                     |
+| "tell me when LINK reaches 17"                      | A price alert. Trades nothing; when it fires, the agent follows up with what you could do now.                                                                                                                      |
 
 Plus: a read-only dashboard inside Telegram (position against the price, wallet and history, market), and notices when something happens (fill, reversal, receipt, stop-loss run, expiry), each followed by a short explanation from the agent.
 
@@ -86,7 +89,9 @@ Verified on chain (QuoterV2 on 2026-12-05, the rest on 2026-12-03). The data liv
   3. backup publishes its URL;
   4. each live position's owner wallet calls `approve(backup, tokenId)`, which replaces primary as operator.
 
-  Each write is a recorded action, so a re-run finishes a partial handoff and signs nothing new once done. Today the operator starts the handoff; it is not automatic.
+  Each write is a recorded action, so a re-run finishes a partial handoff and signs nothing new once done.
+
+- **Automatic failover (`FAILOVER=true` on the backup):** every 15 seconds the backup checks two independent signals: the lease heartbeat (the current worker writes it every watcher tick) has been silent for 60 seconds, and the current worker's `/health` doesn't answer. Only when both agree does it take the lease (only if it is still the silent one, so two standbys or a worker waking up can't both win) and run the same handoff to itself. A failed step is retried until every check passes. A worker that comes back stays fenced; handing back is the operator's call.
 
 - **Proof:** the command ends with on-chain checks. perch.eth resolves to backup; primary can't write the record (`hasRoles` is false and a simulated write reverts with `EACUnauthorizedAccountRoles`); every position names backup as operator; primary's simulated close reverts. Then backup closes the order.
 
@@ -95,16 +100,18 @@ Verified on chain (QuoterV2 on 2026-12-05, the rest on 2026-12-03). The data liv
 - A judge opens the bot and gets a funded Sepolia wallet held in Turnkey.
 - A card shows the right range or minimum for the request, and Approve sends real transactions.
 - `/testprice` moves the price; Perch reports progress and closes the filled order, or runs the stop, with receipts.
-- The primary worker is stopped while an order is open. After the handoff, `/status` shows backup, backup closes the order, and primary's ENS write and close are refused.
+- The primary worker is stopped while an order is open. About a minute later the backup takes over by itself: perch.eth names backup, `/status` shows backup, backup closes the order, and primary's ENS write and close are refused.
 - Every number in Perch's messages traces to evidence. No private key exists in Perch's code, database or logs.
 
 ## 9. Known limits
 
-- The test pool's price is set by the demo, not a market.
+- The test pool's price is set by the demo and by outside traders, not a deep market: it sits far from Chainlink's LINK/USD price. Perch treats that as what it is, a mispriced venue, and says so in its advice and on every card.
+- Perch doesn't forecast: 24 hours of a thin test pool can't predict anything. It reports facts (the range, whether a target was reached, how often it was crossed) and leaves the decision to the user.
 - An approved operator chooses the `collect` recipient. Perch's workers always collect to the owner, checked in code and on the Collect event, but no contract enforces it.
 - Turnkey Policy B checks the contract address, not calldata (see [turnkey-setup.md](turnkey-setup.md)).
 - Market questions cover at most the last 24 hours: the public Sepolia RPC keeps event logs for about two days.
-- The handoff is started by the operator, not triggered automatically.
+- The gateway is a single process: if it stops, messages wait in Telegram until it is back. Workers fail over; the gateway doesn't.
+- A takeover interrupted by a restart of the backup itself is finished by the operator (`pnpm handoff backup --send`), not resumed automatically.
 - The order logic names USDC and LINK; another market would need that generalized.
 
 ## 10. Provenance

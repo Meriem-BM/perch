@@ -1,6 +1,14 @@
 # Perch
 
+![Perch: set your trade, stop watching the chart](apps/landing/public/assets/perch-welcome.png)
+
 Chat agent for a Uniswap v3 pool on Sepolia: swaps, limit orders made from range orders, stop-losses and LP positions. People reach it through chat channels: Telegram today, built so email or WhatsApp can be added as adapters. Spec: [docs/SPEC.md](docs/SPEC.md).
+
+**Market sense:** a venue's price is only meaningful next to a reference. Perch compares the pool with Chainlink's LINK/USD feed (read on chain) and spots mispricing: today the Sepolia pool trades LINK at about twice Chainlink's price, so Perch says selling here is a great deal and warns before you overpay to buy. It also checks a target against the last 24 hours (reached or not, how many times it was crossed), finds the largest trade the thin pool takes within a price-impact limit (by binary search over Uniswap's quoter), and values your LINK both ways. Asked "what's the smart move?", it lays out swap now, a limit order or an LP range with real numbers and recommends one. Every swap and order card comes with one line, written by code, on how its price compares with Chainlink.
+
+**It speaks first:** "tell me when LINK reaches 17" sets a price alert. It trades nothing; when the price gets there, the watcher sends the alert and the agent follows up with what you could do now.
+
+Code computes every number; the model only explains, and every number it says is checked against tool results.
 
 **Status:** live on Sepolia: the test pool, perch.eth with its own resolver, and the bot [@perchai](https://t.me/perchai). The ENS handoff between workers is built and tested on a Sepolia fork against the real ENSv2 contracts. Perch never stores private keys.
 
@@ -21,6 +29,7 @@ pnpm gateway                  # runs each configured chat channel; forwards even
 pnpm miniapp:build            # optional dashboard: built into apps/miniapp/dist, served by the worker at /app/ when MINIAPP_URL is set
 pnpm landing:build            # landing page: built into apps/landing/dist, served by the worker at /
 pnpm handoff primary          # dry run; --send makes the primary worker current (lease, ENS endpoint, position operators), then verifies on chain
+FAILOVER=true pnpm worker     # a standby (e.g. backup) that takes over by itself when the current worker goes silent
 ```
 
 Checks:
@@ -31,7 +40,8 @@ pnpm test               # offline unit tests (math, planner, agent loop, retries
 pnpm test:integration   # Postgres + local anvil: wallet races, crash-safe sending, outbox, agent stores
 pnpm test:fork          # Sepolia fork: chat -> card -> Approve -> mint; /testprice -> watcher -> auto-close,
                         # reversal, restart mid-close, expiry, Close tap (scripted model, anvil test keys);
-                        # ENS: owner setup on the real ENSv2 contracts, handoff A -> B mid-order, A refused
+                        # ENS: owner setup on the real ENSv2 contracts, handoff primary -> backup mid-order,
+                        # primary refused, automatic failover when primary goes silent
 pnpm eval               # agent eval suite against the configured model (see below)
 pnpm agent:runs         # recent agent runs: outcome, tools, tokens, latency
 ```
@@ -45,7 +55,7 @@ Code layout and dependency rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 The model (OpenAI by default, any OpenAI-compatible endpoint via `MODEL_BASE_URL`) only proposes: it passes the user's own words to tools, code computes every number, and only a button tap places an order. Persona: `packages/agent/src/prompt/persona.md`.
 
 - **Mini app** (`apps/miniapp`): a read-only Telegram dashboard with the open position on a price chart, the wallet and history, and the market. Approvals stay in chat.
-- **Landing page** (`apps/landing`): an Astro site built to static HTML with no JavaScript (`pnpm landing:build`, or `pnpm landing:dev` while editing), served by the worker at `/`. `apps/landing/public/assets/perch-avatar.png` is the bot's profile image (set it in BotFather with `/setuserpic`).
+- **Landing page** (`apps/landing`): an Astro site built to static HTML with no JavaScript (`pnpm landing:build`, or `pnpm landing:dev` while editing), served by the worker at `/`. `apps/landing/public/assets/perch-avatar.png` is the bot's profile image (BotFather `/setuserpic`) and `perch-welcome.png` its 640×360 welcome picture (BotFather's description picture, also the landing page's link preview).
 - **LP positions** (a second order strategy, `liquidity`): provide both tokens across a range around the price, earn the pool fee, get told when the price leaves or re-enters the range, see fees earned so far, close any time.
 - **Market and history** (`packages/services/src/insights.ts`): the agent reads the pool's recent trades and depth, and the user's past results (fees, average price, against the price when planned).
 - **Follow-ups** (`packages/agent/src/turn/follow-up.ts`): when an order fills, reverses or closes, or a stop-loss runs, the agent follows the notice with what it means for you and a next step, using read-only tools.
