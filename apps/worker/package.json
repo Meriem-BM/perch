@@ -1,0 +1,30 @@
+{
+  "name": "@perch/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bot": "./src/bot/index.ts",
+    "./limits": "./src/limits.ts",
+    "./server": "./src/server.ts",
+    "./user-queue": "./src/user-queue.ts",
+    "./miniapp-contract": "./src/miniapp/contract.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@perch/agent": "workspace:*",
+    "@perch/chain": "workspace:*",
+    "@perch/channels": "workspace:*",
+    "@perch/common": "workspace:*",
+    "@perch/config": "workspace:*",
+    "@perch/db": "workspace:*",
+    "@perch/ens": "workspace:*",
+    "@perch/services": "workspace:*",
+    "@perch/turnkey": "workspace:*",
+    "@perch/uniswap": "workspace:*",
+    "@tma.js/init-data-node": "^2.0.8",
+    "fastify": "^5.12.8",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  }
+}
