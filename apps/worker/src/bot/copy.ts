@@ -13,6 +13,7 @@ export const HELP = md.paragraphs(
     `${ICON.stop} "sell 0.1 LINK if it drops to 14"`,
     `${ICON.liquidity} "provide liquidity with 0.2 LINK between 14 and 16" (after a swap, it takes some USDC too)`,
     `🔔 "tell me when LINK reaches 17"`,
+    `🧭 "I want to sell my LINK, what's the smart move?" or "how much can I sell?"`,
     `📊 "how is LINK doing today?" or "how did my trades do?"`,
   ),
   "Every trade shows you a card first. Nothing happens until you tap Approve.",

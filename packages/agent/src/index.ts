@@ -24,6 +24,7 @@ export { checkTargetTool } from "./tools/check-target.ts";
 export { getHistoryTool } from "./tools/history.ts";
 export { getMarketTool } from "./tools/market.ts";
 export { getOrderStatusTool } from "./tools/order-status.ts";
+export { sizeTradeTool } from "./tools/size-trade.ts";
 export { FOLLOW_UP_TOOLS, followUpRequest, followUpTurn } from "./turn/follow-up.ts";
 export { repairInstruction } from "./turn/repair.ts";
 export { REPLIES } from "./turn/replies.ts";

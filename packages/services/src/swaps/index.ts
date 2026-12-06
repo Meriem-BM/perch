@@ -50,5 +50,6 @@ export {
   swapsOf,
   swapsWithStatus,
 } from "./repository.ts";
+export { largestWithinImpact, SIZING_STEPS } from "./sizing.ts";
 export type { StopSummary, Swap, SwapClaim, SwapKind, SwapPlan, SwapResult, SwapStatus } from "./types.ts";
 export { arm, stopTick } from "./watcher.ts";

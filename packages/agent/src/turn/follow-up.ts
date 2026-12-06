@@ -13,6 +13,7 @@ import { getHistoryTool } from "../tools/history.ts";
 import { getMarketTool } from "../tools/market.ts";
 import { getOrderStatusTool } from "../tools/order-status.ts";
 import { getPoolTool } from "../tools/pool.ts";
+import { sizeTradeTool } from "../tools/size-trade.ts";
 import { getWalletTool } from "../tools/wallet.ts";
 import { loadContext } from "./context.ts";
 import { type TurnDeps, type TurnResult, turnSession } from "./session.ts";
@@ -22,6 +23,7 @@ export const FOLLOW_UP_TOOLS: readonly Tool<ToolContext>[] = [
   getPoolTool,
   getMarketTool,
   checkTargetTool,
+  sizeTradeTool,
   listPriceAlertsTool,
   getHistoryTool,
   getOrderStatusTool,

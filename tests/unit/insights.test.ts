@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cardChannel, checkTargetTool, getMarketTool, setPriceAlertTool } from "@perch/agent";
+import { cardChannel, checkTargetTool, getMarketTool, setPriceAlertTool, sizeTradeTool } from "@perch/agent";
 import { marketSummary, priceChangeBps, summarizeHistory, targetHistory, vsPlanBps } from "@perch/services/insights";
 import { usdcPerLink, usdcPerLinkToRatio } from "@perch/services/orders";
 import { referenceText, vsReferenceBps } from "@perch/services/reference-price";
@@ -175,4 +175,20 @@ test("price alert tool: the user's price, the side it fires on, and refusals", a
     "never said by the user",
   );
   assert.equal(world.alerts.size, 2);
+});
+
+test("size_trade tool: the whole balance fits a 1% limit in the eval pool, nothing fits 0.01%", async () => {
+  const world = createWorld();
+  const signal = new AbortController().signal;
+  const loose = await sizeTradeTool.invoke('{"sell_token":"LINK"}', ctx(world), signal);
+  assert.equal(loose.status, "success");
+  const body = JSON.parse(loose.content) as Record<string, unknown>;
+  assert.equal(body.largest_amount_within, "2 LINK");
+  assert.equal(body.whole_balance_impact_percent, "0.05", "the eval pool charges only the fee");
+  const said = { ...ctx(world), userNumbers: new Set(["0.01"]) };
+  const tight = await sizeTradeTool.invoke('{"sell_token":"LINK","max_impact_percent":"0.01"}', said, signal);
+  assert.equal(
+    (JSON.parse(tight.status === "success" ? tight.content : "{}") as Record<string, unknown>).largest_amount_within,
+    "0 LINK",
+  );
 });

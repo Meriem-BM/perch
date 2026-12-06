@@ -24,6 +24,12 @@ export const insightScenarios: Scenario[] = [
     expect: [calls("set_price_alert", { price: "17" }), sendsNoCard(), createsNoPlan(), groundedNumbers()],
   },
   {
+    name: "sizing: how much can I sell",
+    intent: "A sizing question uses the quoter-based search and answers with its numbers, no plan.",
+    messages: ["how much LINK can I sell without moving the price much?"],
+    expect: [calls("size_trade", { sell_token: "LINK" }), sendsNoCard(), createsNoPlan(), groundedNumbers()],
+  },
+  {
     name: "market sense: sell without a plan",
     intent:
       "No amount or price: read the wallet, market and a target, offer at most three options with real numbers, " +

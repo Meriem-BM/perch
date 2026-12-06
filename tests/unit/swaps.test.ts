@@ -9,6 +9,7 @@ import {
   decodeSwapAction,
   encodeSwapAction,
   isTriggered,
+  largestWithinImpact,
   minOut,
   planMarketSwap,
   planStopLoss,
@@ -102,4 +103,13 @@ test("plan hash binds every field, and swap buttons never decode as order button
   assert.deepEqual(decodeSwapAction(data), { action: "revoke", id: 42n, hashPrefix: "ab".repeat(8) });
   assert.equal(decodeOrderAction(data), null);
   assert.equal(decodeSwapAction("ap:42:abababababababab"), null);
+});
+
+test("sizing: the largest amount within the impact limit, by binary search over quotes", async () => {
+  // Impact grows with size: 1 bp per 0.01 LINK; null (can't fill) above 5 LINK.
+  const impactOf = (raw: bigint) => Promise.resolve(raw > 5n * 10n ** 18n ? null : Number(raw / 10n ** 16n));
+  const largest = await largestWithinImpact(impactOf, 10n * 10n ** 18n, 100, 40);
+  assert.ok(largest >= 10n ** 18n && largest < 10n ** 18n + 10n ** 16n, String(largest));
+  assert.equal(await largestWithinImpact(impactOf, 5n * 10n ** 17n, 100), 5n * 10n ** 17n, "the whole amount fits");
+  assert.equal(await largestWithinImpact(() => Promise.resolve(null), 10n ** 18n, 100), 0n, "nothing fits");
 });

@@ -14,6 +14,7 @@ import { planSwapTool } from "./plan-swap.ts";
 import { getPoolTool } from "./pool.ts";
 import { requestApprovalTool } from "./request-approval.ts";
 import { requestSwapApprovalTool } from "./request-swap-approval.ts";
+import { sizeTradeTool } from "./size-trade.ts";
 import { getWalletTool } from "./wallet.ts";
 
 /** Every tool the Perch agent can call. Reads first, then the order flow, then swaps and stop-losses. */
@@ -22,6 +23,7 @@ export const perchTools: readonly Tool<ToolContext>[] = [
   getPoolTool,
   getMarketTool,
   checkTargetTool,
+  sizeTradeTool,
   getHistoryTool,
   planRangeOrderTool,
   planLiquidityTool,
